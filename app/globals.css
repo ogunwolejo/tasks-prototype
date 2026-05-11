@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme {
+  --font-sans: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
+  
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-grad-1: #F9D8EE;
+  --color-grad-2: #E5D9F2;
+  --color-grad-3: #D1E8FF;
+  --color-btn-1: #D7DAF9;
+  --color-btn-2: #E3D7FF;
+  --color-btn-3: #F7CCF0;
+  
+}
+
+:root {
+  --background: 280 40% 96%;
+  --foreground: 222 47% 31%;
+  
+  --primary: 235 60% 88%;
+  --primary-foreground: 222 47% 31%;
+  
+  --muted: 220 20% 94%;
+  --muted-foreground: 215 16% 47%;
+  
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 235 60% 88%;
+  
+  --radius: 1rem;
+}
+
+@layer base {
+  :root {
+    --background: 280 40% 98%; /* پس زمینه روشن متناسب با عکس لاگین */
+    --foreground: 222 47% 31%;
+    
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 31%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 31%;
+    
+    --primary: 257 100% 92%; /* معادل #E3D7FF */
+    --primary-foreground: 257 40% 30%;
+    
+    --secondary: 243 73% 91%; /* معادل #D7D4F9 */
+    --secondary-foreground: 243 40% 30%;
+    
+    --muted: 220 20% 96%;
+    --muted-foreground: 215 16% 47%;
+    
+    --accent: 308 71% 89%; /* معادل #F7CCF0 */
+    --accent-foreground: 308 40% 30%;
+    
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 257 100% 92%;
+
+    --radius: 1rem;
+
+    --color-pink-dark: #F995E1;
+    --color-pink-light: #F7CCF0;
+    --color-purple-light: #D7D4F9;
+    --color-blue-purple: #C8D9FC;
+    --color-blue-light: #C0DAFD;
+    --color-lavender: #E3D7FF;
+  }
+}

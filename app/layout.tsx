@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Fredoka } from 'next/font/google'; // ایمپورت فونت
+import { Fredoka } from 'next/font/google'; 
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 
-// تنظیمات فونت
+ 
 const fredoka = Fredoka({
   subsets: ['latin'],
   variable: '--font-fredoka',

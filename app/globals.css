@@ -4,80 +4,135 @@
 
 @theme {
   --font-sans: var(--font-fredoka), ui-sans-serif, system-ui, sans-serif;
-  
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-
-  --color-grad-1: #F9D8EE;
-  --color-grad-2: #E5D9F2;
-  --color-grad-3: #D1E8FF;
-  --color-btn-1: #D7DAF9;
-  --color-btn-2: #E3D7FF;
-  --color-btn-3: #F7CCF0;
-  
-}
-
-:root {
-  --background: 280 40% 96%;
-  --foreground: 222 47% 31%;
-  
-  --primary: 235 60% 88%;
-  --primary-foreground: 222 47% 31%;
-  
-  --muted: 220 20% 94%;
-  --muted-foreground: 215 16% 47%;
-  
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 235 60% 88%;
-  
-  --radius: 1rem;
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
 }
 
 @layer base {
   :root {
-    --background: 280 40% 98%; /* پس زمینه روشن متناسب با عکس لاگین */
+    /* پس‌زمینه و متن اصلی */
+    --background: 280 40% 98%;
     --foreground: 222 47% 31%;
-    
+
+    /* کارت‌ها */
     --card: 0 0% 100%;
     --card-foreground: 222 47% 31%;
-    
+
+    /* پاپ‌اورها */
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 31%;
-    
-    --primary: 257 100% 92%; /* معادل #E3D7FF */
+
+    /* رنگ اصلی (بنفش روشن) */
+    --primary: 257 100% 92%;
     --primary-foreground: 257 40% 30%;
-    
-    --secondary: 243 73% 91%; /* معادل #D7D4F9 */
+
+    /* رنگ ثانویه (آبی-بنفش) */
+    --secondary: 243 73% 91%;
     --secondary-foreground: 243 40% 30%;
-    
+
+    /* رنگ خاموش */
     --muted: 220 20% 96%;
     --muted-foreground: 215 16% 47%;
-    
-    --accent: 308 71% 89%; /* معادل #F7CCF0 */
+
+    /* رنگ تاکیدی (صورتی) */
+    --accent: 308 71% 89%;
     --accent-foreground: 308 40% 30%;
-    
+
+    /* رنگ خطرناک */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
+    /* حاشیه و ورودی */
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 257 100% 92%;
 
+    /* شعاع گوشه‌ها */
     --radius: 1rem;
 
-    --color-pink-dark: #F995E1;
-    --color-pink-light: #F7CCF0;
-    --color-purple-light: #D7D4F9;
-    --color-blue-purple: #C8D9FC;
-    --color-blue-light: #C0DAFD;
-    --color-lavender: #E3D7FF;
+    /* گرادیانت‌های سفارشی */
+    --gradient-start: 330 70% 92%;
+    --gradient-mid: 280 60% 92%;
+    --gradient-end: 210 100% 92%;
+
+    /* رنگ‌های دکمه گرادیانت */
+    --btn-gradient-1: 243 73% 91%;
+    --btn-gradient-2: 257 100% 92%;
+    --btn-gradient-3: 308 71% 89%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+  }
+
+  /* کلاس‌های سفارشی برای گرادیانت‌ها */
+  .gradient-bg {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--gradient-start)) 0%,
+      hsl(var(--gradient-mid)) 40%,
+      hsl(var(--gradient-end)) 100%
+    );
+  }
+
+  .gradient-dashboard {
+    background: linear-gradient(
+      to bottom right,
+      hsl(210 100% 92%) 0%,
+      hsl(257 100% 92%) 50%,
+      hsl(243 73% 91%) 100%
+    );
+  }
+
+  .gradient-button {
+    background: linear-gradient(
+      to right,
+      hsl(var(--btn-gradient-1)),
+      hsl(var(--btn-gradient-2)),
+      hsl(var(--btn-gradient-3))
+    );
+  }
+
+  .glass-effect {
+    @apply bg-white/40 backdrop-blur-3xl border border-white/50;
+  }
+
+  .glass-light {
+    @apply bg-white/30 backdrop-blur-md border border-white/40;
+  }
+
+  .glass-card {
+    @apply bg-white/40 backdrop-blur-md border border-white/60;
+  }
+  .custom-scrollbar {
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
   }
 }

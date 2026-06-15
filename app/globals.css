@@ -26,52 +26,51 @@
 
 @layer base {
   :root {
-    /* پس‌زمینه و متن اصلی */
+
     --background: 280 40% 98%;
     --foreground: 222 47% 31%;
 
-    /* کارت‌ها */
+
     --card: 0 0% 100%;
     --card-foreground: 222 47% 31%;
 
-    /* پاپ‌اورها */
+ 
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 31%;
 
-    /* رنگ اصلی (بنفش روشن) */
+ 
     --primary: 257 100% 92%;
     --primary-foreground: 257 40% 30%;
 
-    /* رنگ ثانویه (آبی-بنفش) */
+ 
     --secondary: 243 73% 91%;
     --secondary-foreground: 243 40% 30%;
 
-    /* رنگ خاموش */
+ 
     --muted: 220 20% 96%;
     --muted-foreground: 215 16% 47%;
 
-    /* رنگ تاکیدی (صورتی) */
+ 
     --accent: 308 71% 89%;
     --accent-foreground: 308 40% 30%;
 
-    /* رنگ خطرناک */
+ 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    /* حاشیه و ورودی */
+ 
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 257 100% 92%;
 
-    /* شعاع گوشه‌ها */
+ 
     --radius: 1rem;
 
-    /* گرادیانت‌های سفارشی */
+ 
     --gradient-start: 330 70% 92%;
     --gradient-mid: 280 60% 92%;
     --gradient-end: 210 100% 92%;
-
-    /* رنگ‌های دکمه گرادیانت */
+ 
     --btn-gradient-1: 243 73% 91%;
     --btn-gradient-2: 257 100% 92%;
     --btn-gradient-3: 308 71% 89%;
@@ -88,7 +87,7 @@
       "calt" 1;
   }
 
-  /* کلاس‌های سفارشی برای گرادیانت‌ها */
+ 
   .gradient-bg {
     background: linear-gradient(
       135deg,

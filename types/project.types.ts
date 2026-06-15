@@ -1,0 +1,43 @@
+export type ProjectStatus = "ACTIVE" | "ARCHIVED" | "COMPLETED";
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  status: ProjectStatus;
+  ownerId: string;
+  createdAt: string;
+  updatedAt: string;
+  _count?: {
+    dailyTasks: number;
+    dailyIssues: number;
+    weeklyReports: number;
+  };
+}
+
+export interface ProjectDetail extends Project {
+  dailyTasks: any[];
+  dailyIssues: any[];
+  weeklyReports: any[];
+}
+
+export interface CreateProjectDto {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateProjectDto {
+  name?: string;
+  description?: string;
+  status?: ProjectStatus;
+}
+
+export interface PaginatedProjectsResponse {
+  data: Project[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}

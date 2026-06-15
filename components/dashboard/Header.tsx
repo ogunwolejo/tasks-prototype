@@ -25,6 +25,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useUserStore } from "@/stores/useUserStore";
+import { authApi } from "@/services/auth.service";
+import { toast } from "sonner"; // با فرض اینکه از sonner استفاده می‌کنید
 
 interface BreadcrumbItem {
   label: string;
@@ -40,6 +44,25 @@ interface HeaderProps {
 
 export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const router = useRouter();
+
+  // دریافت کاربر و متد پاک‌کردن از استور
+  const { user, clearUser } = useUserStore();
+
+  // تابع خروج از حساب
+  const handleLogout = async () => {
+    try {
+      await authApi.logout();
+      clearUser();
+      router.push("/login");
+      toast.success("Logged out successfully");
+    } catch (error) {
+      toast.error("Failed to log out properly, clearing session.");
+      // در صورت خطا هم بهتر است استیت کلاینت پاک شود
+      clearUser();
+      router.push("/login");
+    }
+  };
 
   // Mock notifications
   const notifications = [
@@ -67,6 +90,12 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
   ];
 
   const unreadCount = notifications.filter((n) => n.unread).length;
+
+  // محاسبه نام و حروف اختصاری آواتار
+  const fullName = user ? `${user.firstName} ${user.lastName}` : "Loading...";
+  const initials = user
+    ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`
+    : "U";
 
   return (
     <header className="flex-shrink-0 bg-white/30 backdrop-blur-xl lg:rounded-tr-3xl border-b lg:border-b-0 border-white/40">
@@ -225,16 +254,16 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
               >
                 <div className="text-right hidden md:block">
                   <p className="text-xs lg:text-sm font-medium text-slate-800 leading-tight">
-                    Ali Rezaei
+                    {fullName}
                   </p>
-                  <p className="text-[10px] lg:text-xs text-slate-500 leading-tight">
-                    Frontend Developer
+                  <p className="text-[10px] lg:text-xs text-slate-500 leading-tight capitalize">
+                    {user?.role?.toLowerCase() || "User"}
                   </p>
                 </div>
                 <Avatar className="h-8 w-8 lg:h-10 lg:w-10 border-2 border-white shadow-sm ring-2 ring-white/50 transition-all duration-200 hover:ring-[#8a9df0]/30">
-                  <AvatarImage src="" alt="Ali Rezaei" />
-                  <AvatarFallback className="bg-gradient-to-br from-[#C0DAFD] to-[#8a9df0] text-white text-xs lg:text-sm font-semibold">
-                    AR
+                  <AvatarImage src={user?.profileImage || ""} alt={fullName} />
+                  <AvatarFallback className="bg-gradient-to-br from-[#C0DAFD] to-[#8a9df0] text-white text-xs lg:text-sm font-semibold uppercase">
+                    {initials}
                   </AvatarFallback>
                 </Avatar>
               </Button>
@@ -247,17 +276,20 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
               <DropdownMenuLabel className="px-3 py-3 bg-gradient-to-r from-[#8a9df0]/10 via-[#E3D7FF]/10 to-[#F995E1]/5 rounded-xl mb-1">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12 border-2 border-white shadow-md ring-2 ring-[#8a9df0]/20">
-                    <AvatarImage src="" alt="Ali Rezaei" />
-                    <AvatarFallback className="bg-gradient-to-br from-[#C0DAFD] to-[#8a9df0] text-white font-semibold">
-                      AR
+                    <AvatarImage
+                      src={user?.profileImage || ""}
+                      alt={fullName}
+                    />
+                    <AvatarFallback className="bg-gradient-to-br from-[#C0DAFD] to-[#8a9df0] text-white font-semibold uppercase">
+                      {initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800 truncate">
-                      Ali Rezaei
+                      {fullName}
                     </p>
                     <p className="text-xs text-slate-500 truncate">
-                      ali.rezaei@example.com
+                      {user?.email || ""}
                     </p>
                   </div>
                 </div>
@@ -282,7 +314,12 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
                 </span>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/40 my-2" />
-              <DropdownMenuItem className="cursor-pointer hover:bg-red-50 focus:bg-red-50 rounded-xl px-3 py-2.5 text-red-600 transition-all duration-200">
+
+              {/* بخش لاگ‌اوت پیاده‌سازی شده */}
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="cursor-pointer hover:bg-red-50 focus:bg-red-50 rounded-xl px-3 py-2.5 text-red-600 transition-all duration-200"
+              >
                 <LogOut className="mr-3 h-4 w-4" />
                 <span className="text-sm font-medium">Log out</span>
               </DropdownMenuItem>
@@ -291,7 +328,7 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
         </div>
       </div>
 
-      {/* Breadcrumb Row - Only if breadcrumbs exist */}
+      {/* بقیه کد Breadcrumbs همانند قبل */}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <div className="px-3 sm:px-4 lg:px-8 pb-3 lg:pb-4 pt-1">
           <nav

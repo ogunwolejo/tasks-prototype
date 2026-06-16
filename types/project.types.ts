@@ -41,3 +41,20 @@ export interface PaginatedProjectsResponse {
     totalPages: number;
   };
 }
+
+export interface ProjectMember {
+  id: string;
+  projectId: string;
+  userId: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: string;
+  };
+}
+
+export interface AddProjectMemberDto {
+  userId: string;
+}

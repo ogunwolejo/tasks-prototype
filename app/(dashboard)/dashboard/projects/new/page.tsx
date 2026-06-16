@@ -26,7 +26,7 @@ export default function NewProjectPage() {
       setLoading(true);
       await projectApi.create(formData);
       toast.success("Project created successfully");
-      router.push("/projects");
+      router.push("/dashboard/projects");
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Failed to create project");
     } finally {
@@ -35,8 +35,8 @@ export default function NewProjectPage() {
   };
 
   return (
-    <div className="flex flex-col h-full  ">
-      <div className="p-4 sm:p-6 lg:p-8 flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto">
         <div className="max-w-2xl mx-auto">
           <div className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl shadow-[#8a9df0]/5">
             <div className="flex items-center gap-4 mb-8">
@@ -89,7 +89,7 @@ export default function NewProjectPage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => router.back()}
+                  onClick={() => router.push("/dashboard/projects")}
                   className="rounded-xl text-slate-600 hover:bg-slate-100"
                   disabled={loading}
                 >

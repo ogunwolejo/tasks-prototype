@@ -5,6 +5,8 @@ import {
   PaginatedProjectsResponse,
   Project,
   ProjectDetail,
+  ProjectMember,
+  AddProjectMemberDto,
 } from "@/types/project.types";
 
 export const projectApi = {
@@ -15,11 +17,6 @@ export const projectApi = {
 
   getAll: async (page = 1, limit = 10): Promise<PaginatedProjectsResponse> => {
     const response = await api.get("/projects", { params: { page, limit } });
-    return response.data;
-  },
-
-  getMyProjects: async (): Promise<Project[]> => {
-    const response = await api.get("/projects/my");
     return response.data;
   },
 
@@ -35,6 +32,21 @@ export const projectApi = {
 
   remove: async (id: string): Promise<{ message: string }> => {
     const response = await api.delete(`/projects/${id}`);
+    return response.data;
+  },
+
+  getMembers: async (projectId: string): Promise<ProjectMember[]> => {
+    const response = await api.get(`/projects/${projectId}/members`);
+    return response.data;
+  },
+
+  addMember: async (projectId: string, data: AddProjectMemberDto): Promise<ProjectMember> => {
+    const response = await api.post(`/projects/${projectId}/members`, data);
+    return response.data;
+  },
+
+  removeMember: async (projectId: string, userId: string): Promise<{ message: string }> => {
+    const response = await api.delete(`/projects/${projectId}/members/${userId}`);
     return response.data;
   },
 };

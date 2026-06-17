@@ -1,70 +1,23 @@
-// types/auth.types.ts
-
-export type UserRole = "OWNER" | "EMPLOYEE"; 
+export type UserRole = "OWNER" | "EMPLOYEE" | "SUPPORTER";
 export type UserStatus = "ACTIVE" | "INACTIVE";
 
 export interface User {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  profileImage?: string | null;
-  role: UserRole;
-  status: UserStatus;
-  createdAt: string;
-  updatedAt?: string;
+  id: string; email: string; firstName: string; lastName: string;
+  profileImage?: string | null; role: UserRole; status: UserStatus;
+  createdAt: string; updatedAt?: string;
 }
 
 export interface RegisterDto {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
+  email: string; firstName: string; lastName: string; role: UserRole; technicalRoleIds?: string[];
 }
 
-export interface LoginDto {
-  email: string;
-  password?: string;
-}
-
-export interface RefreshTokenDto {
-  refreshToken: string;
-}
-
-export interface ForgotPasswordDto {
-  email: string;
-}
-
-export interface VerifyForgotPasswordOtpDto {
-  email: string;
-  otpCode: string;
-}
-
-export interface ResetPasswordDto {
-  email: string;
-  resetToken: string;
-  newPassword: string;
-  reNewPassword: string;
-}
-
-
-export interface AuthResponse {
-  message: string;
-  user: User;
-}
-
-
-export interface VerifyOtpResponse {
-  message: string;
-  resetToken: string;
-}
-
-
-export interface LogoutResponse {
-  message: string;
-}
-
-
-export interface ForgotPasswordResponse {
-  message: string;
-}
+export interface LoginDto { email: string; password?: string; }
+export interface AuthResponse { message: string; user: User; }
+export interface RefreshTokenDto { refreshToken: string; }
+export interface ForgotPasswordDto { email: string; }
+export interface VerifyForgotPasswordOtpDto { email: string; otpCode: string; }
+export interface ResetPasswordDto { email: string; resetToken: string; newPassword: string; reNewPassword: string; }
+export interface VerifyOtpResponse { message: string; resetToken: string; }
+export interface LogoutResponse { message: string; }
+export interface ForgotPasswordResponse { message: string; }
+export interface TechnicalRole { id: string; name: string; }

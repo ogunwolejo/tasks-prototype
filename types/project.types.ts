@@ -52,9 +52,35 @@ export interface ProjectMember {
     lastName: string;
     email: string;
     role: string;
+    technicalRoles?: {
+      technicalRole: {
+        id: string;
+        name: string;
+      };
+    }[];
   };
 }
 
 export interface AddProjectMemberDto {
   userId: string;
+  technicalRoleId?: string;
+}
+
+export interface SearchedUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  technicalRoles: {
+    technicalRole: {
+      id: string;
+      name: string;
+    };
+  }[];
+}
+
+export interface TechnicalRole {
+  id: string;
+  name: string;
 }

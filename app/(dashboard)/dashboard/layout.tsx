@@ -6,30 +6,52 @@ import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Header } from "@/components/dashboard/Header";
 import { useUserStore } from "@/stores/useUserStore";
 import { Loader2 } from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
 
-// Helper function to get initial collapsed state
 function getInitialCollapsedState(): boolean {
   if (typeof window === "undefined") return false;
 
   const savedState = localStorage.getItem("sidebar-collapsed");
 
-  // If user has saved preference, use it
   if (savedState !== null) {
     return savedState === "true";
   }
 
-  // Otherwise, set default based on screen size
   const width = window.innerWidth;
   if (width >= 1024 && width < 1400) {
-    // Small laptops: default COLLAPSED
     return true;
   } else if (width >= 1400) {
-    // Large screens: default EXPANDED
     return false;
   }
 
-  // Mobile/tablet: default EXPANDED (doesn't matter in drawer mode)
   return false;
+}
+
+const tabRoutes: Record<string, string> = {
+  "Dashboard": "/dashboard",
+  "Projects": "/dashboard/projects",
+  "Employees": "/dashboard/employees",
+  "Roles": "/dashboard/roles",
+  "Tasks": "/dashboard/daily-tasks",
+  "Tasks - All": "/dashboard/daily-tasks",
+  "Tasks - Daily": "/dashboard/daily-tasks",
+  "Tasks - Scheduled": "/dashboard/daily-tasks",
+  "Issues & Bugs": "/dashboard/issues",
+  "Reports": "/dashboard/reports",
+  "Messages": "/dashboard/messages",
+  "Settings": "/dashboard/settings",
+};
+
+function getActiveTabFromPath(pathname: string): string {
+  if (pathname.startsWith("/dashboard/projects")) return "Projects";
+  if (pathname.startsWith("/dashboard/employees")) return "Employees";
+  if (pathname.startsWith("/dashboard/roles")) return "Roles";
+  if (pathname.startsWith("/dashboard/daily-tasks")) return "Tasks - Daily";
+  if (pathname.startsWith("/dashboard/issues")) return "Issues & Bugs";
+  if (pathname.startsWith("/dashboard/reports")) return "Reports";
+  if (pathname.startsWith("/dashboard/messages")) return "Messages";
+  if (pathname.startsWith("/dashboard/settings")) return "Settings";
+  return "Dashboard";
 }
 
 export default function DashboardLayout({
@@ -37,22 +59,20 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // ── Layout UI State ────────────────────────────────────
+  const router = useRouter();
+  const pathname = usePathname();
   const [activeTab, setActiveTab] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(getInitialCollapsedState);
   const [isMounted, setIsMounted] = useState(false);
 
-  // ── Authentication Guard ───────────────────────────────
   const { user, isLoading, error, fetchUser } = useUserStore();
   const userInitialized = useRef(false);
 
-  // Mark as mounted to prevent hydration mismatch
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Handle window resize - but respect user's manual choice
   useEffect(() => {
     if (!isMounted) return;
 
@@ -60,7 +80,6 @@ export default function DashboardLayout({
       const width = window.innerWidth;
       const savedState = localStorage.getItem("sidebar-collapsed");
 
-      // Only auto-adjust if user hasn't manually set a preference
       if (savedState === null) {
         if (width >= 1024 && width < 1400) {
           setIsCollapsed(true);
@@ -74,14 +93,24 @@ export default function DashboardLayout({
     return () => window.removeEventListener("resize", handleResize);
   }, [isMounted]);
 
-  // Save collapsed state to localStorage when user manually toggles
+  useEffect(() => {
+    setActiveTab(getActiveTabFromPath(pathname));
+  }, [pathname]);
+
+  const handleSetActiveTab = (tab: string) => {
+    setActiveTab(tab);
+    const route = tabRoutes[tab];
+    if (route && route !== pathname) {
+      router.push(route);
+    }
+  };
+
   const handleToggleCollapse = () => {
     const newState = !isCollapsed;
     setIsCollapsed(newState);
     localStorage.setItem("sidebar-collapsed", String(newState));
   };
 
-  // ── Fetch user (once) ──────────────────────────────────
   useEffect(() => {
     if (userInitialized.current) return;
     if (!user) {
@@ -90,13 +119,10 @@ export default function DashboardLayout({
     }
   }, [user, fetchUser]);
 
-  // ── Render Guard ───────────────────────────────────────
-  // Prevent hydration mismatch flash
   if (!isMounted) {
     return null;
   }
 
-  // Loading state: only when user is not yet fetched and still loading
   if (!user && isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#C0DAFD] via-[#E3D7FF] to-[#D7DAF9] flex items-center justify-center">
@@ -110,7 +136,6 @@ export default function DashboardLayout({
     );
   }
 
-  // Error state: if user fetch failed
   if (error && !user) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#C0DAFD] via-[#E3D7FF] to-[#D7DAF9] flex items-center justify-center">
@@ -129,26 +154,21 @@ export default function DashboardLayout({
     );
   }
 
-  // ── Main Dashboard Layout ──────────────────────────────
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#C0DAFD] via-[#E3D7FF] to-[#D7DAF9] p-2 sm:p-4 flex items-center justify-center">
       <div className="w-full max-w-[1980px] h-[95vh] sm:h-[96vh] rounded-2xl sm:rounded-[2rem] shadow-2xl overflow-hidden flex border-2 sm:border-4 lg:border-5 border-white/80">
-        {/* Sidebar */}
         <Sidebar
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleSetActiveTab}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           isCollapsed={isCollapsed}
           onToggleCollapse={handleToggleCollapse}
         />
 
-        {/* Main Content */}
         <main className="flex-1 flex flex-col overflow-hidden">
-          {/* Header */}
           <Header title={activeTab} onMenuClick={() => setSidebarOpen(true)} />
 
-          {/* Dashboard Content - Scrollable */}
           <div className="flex-1 p-2 sm:p-3 bg-white/30 overflow-hidden lg:rounded-br-3xl">
             <div className="h-full rounded-2xl sm:rounded-3xl bg-white/60 p-4 sm:p-6 lg:p-8 overflow-y-auto custom-scrollbar">
               {children}

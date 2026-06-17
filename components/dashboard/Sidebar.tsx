@@ -3,6 +3,7 @@
 import {
   LayoutDashboard,
   FolderKanban,
+  Users,
   CheckSquare,
   Bug,
   FileText,
@@ -11,6 +12,7 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  Tag,
 } from "lucide-react";
 import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
@@ -98,6 +100,14 @@ export function Sidebar({
       label: "Projects",
       tab: "Projects",
     },
+    {
+      icon: <Users size={20} />,
+      label: "Employees",
+      tab: "Employees",
+    },
+    { icon: <Tag size={20} />, 
+    label: "Technical Roles", 
+    tab: "Technical Roles" },
     {
       icon: <CheckSquare size={20} />,
       label: "Tasks",

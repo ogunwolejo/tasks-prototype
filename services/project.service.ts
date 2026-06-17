@@ -49,4 +49,14 @@ export const projectApi = {
     const response = await api.delete(`/projects/${projectId}/members/${userId}`);
     return response.data;
   },
+
+  searchUsers: async (query: string, projectId: string): Promise<any[]> => {
+    const response = await api.get("/projects/search-users", { params: { q: query, projectId } });
+    return response.data;
+  },
+
+  getTechnicalRoles: async (): Promise<any[]> => {
+    const response = await api.get("/projects/technical-roles");
+    return response.data;
+  },
 };

@@ -4,6 +4,7 @@ export interface Project {
   id: string;
   name: string;
   description: string | null;
+  image?: string | null;
   status: ProjectStatus;
   ownerId: string;
   createdAt: string;
@@ -30,6 +31,15 @@ export interface UpdateProjectDto {
   name?: string;
   description?: string;
   status?: ProjectStatus;
+}
+
+export interface UpdateProjectImageDto {
+  image: string;
+}
+
+export interface UpdateProjectImageResponse {
+  message: string;
+  project: Project;
 }
 
 export interface PaginatedProjectsResponse {

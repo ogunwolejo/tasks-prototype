@@ -10,7 +10,11 @@ import {
   VerifyOtpResponse,
   ResetPasswordDto,
   LogoutResponse,
-  TechnicalRole
+  TechnicalRole,
+  ChangePasswordDto,
+  UpdateProfileDto,
+  UpdateProfileImageDto,
+  UpdateProfileImageResponse,
 } from "@/types/auth.types";
 
 export const authApi = {
@@ -24,11 +28,7 @@ export const authApi = {
     return response.data;
   },
 
-  changePassword: async (data: {
-    currentPassword: string;
-    newPassword: string;
-    confirmPassword: string;
-  }): Promise<{ message: string }> => {
+  changePassword: async (data: ChangePasswordDto): Promise<{ message: string }> => {
     const response = await api.post("/auth/change-password", data);
     return response.data;
   },
@@ -58,15 +58,35 @@ export const authApi = {
     return response.data;
   },
 
-  verifyForgotPasswordOtp: async (
-    data: VerifyForgotPasswordOtpDto
-  ): Promise<VerifyOtpResponse> => {
+  verifyForgotPasswordOtp: async (data: VerifyForgotPasswordOtpDto): Promise<VerifyOtpResponse> => {
     const response = await api.post("/auth/forgot-password/verify-otp", data);
     return response.data;
   },
 
   resetPassword: async (data: ResetPasswordDto): Promise<AuthResponse> => {
     const response = await api.post<AuthResponse>("/auth/reset-password", data);
+    return response.data;
+  },
+};
+
+export const userApi = {
+  getProfile: async (): Promise<User> => {
+    const response = await api.get<User>("/users/profile");
+    return response.data;
+  },
+
+  updateProfile: async (data: UpdateProfileDto): Promise<{ message: string; user: User }> => {
+    const response = await api.patch("/users/profile", data);
+    return response.data;
+  },
+
+  updateProfileImage: async (data: UpdateProfileImageDto): Promise<UpdateProfileImageResponse> => {
+    const response = await api.patch("/users/profile/image", data);
+    return response.data;
+  },
+
+  deleteProfileImage: async (): Promise<{ message: string; user: User }> => {
+    const response = await api.delete("/users/profile/image");
     return response.data;
   },
 };

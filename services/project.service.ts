@@ -2,6 +2,8 @@ import { api } from "@/lib/axios";
 import {
   CreateProjectDto,
   UpdateProjectDto,
+  UpdateProjectImageDto,
+  UpdateProjectImageResponse,
   PaginatedProjectsResponse,
   Project,
   ProjectDetail,
@@ -27,6 +29,16 @@ export const projectApi = {
 
   update: async (id: string, data: UpdateProjectDto): Promise<Project> => {
     const response = await api.patch(`/projects/${id}`, data);
+    return response.data;
+  },
+
+  updateImage: async (id: string, data: UpdateProjectImageDto): Promise<UpdateProjectImageResponse> => {
+    const response = await api.patch(`/projects/${id}/image`, data);
+    return response.data;
+  },
+
+  deleteImage: async (id: string): Promise<{ message: string; project: Project }> => {
+    const response = await api.delete(`/projects/${id}/image`);
     return response.data;
   },
 

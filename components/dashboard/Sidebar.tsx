@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Tag,
+  User,
 } from "lucide-react";
 import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
@@ -105,6 +106,11 @@ export function Sidebar({
       label: "Employees",
       tab: "Employees",
     },
+     {
+    icon: <User size={20} />,
+    label: "Profile",
+    tab: "Profile",
+  },
     { icon: <Tag size={20} />, 
     label: "Technical Roles", 
     tab: "Technical Roles" },

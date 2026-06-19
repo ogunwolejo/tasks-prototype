@@ -29,6 +29,7 @@ import { useRouter } from "next/navigation";
 import { useUserStore } from "@/stores/useUserStore";
 import { authApi } from "@/services/auth.service";
 import { toast } from "sonner"; // با فرض اینکه از sonner استفاده می‌کنید
+import { getImageUrl } from "@/lib/helpers";
 
 interface BreadcrumbItem {
   label: string;
@@ -261,7 +262,7 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
                   </p>
                 </div>
                 <Avatar className="h-8 w-8 lg:h-10 lg:w-10 border-2 border-white shadow-sm ring-2 ring-white/50 transition-all duration-200 hover:ring-[#8a9df0]/30">
-                  <AvatarImage src={user?.profileImage || ""} alt={fullName} />
+                  <AvatarImage src={getImageUrl(user?.profileImage) || ""} alt={fullName} />
                   <AvatarFallback className="bg-gradient-to-br from-[#C0DAFD] to-[#8a9df0] text-white text-xs lg:text-sm font-semibold uppercase">
                     {initials}
                   </AvatarFallback>

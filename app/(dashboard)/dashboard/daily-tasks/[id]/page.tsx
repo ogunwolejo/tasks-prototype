@@ -8,7 +8,27 @@ import { Badge } from "@/components/ui/badge";
 import { dailyTaskApi } from "@/services/daily-task.service";
 import { DailyTask } from "@/types/daily-task.types";
 import { toast } from "sonner";
-import { ArrowLeft, Calendar, Edit, Trash2, Loader2, FileCode, GitCommit, CheckCircle2, Clock, AlertCircle, FlaskConical, FolderKanban, PauseCircle, StopCircle } from "lucide-react";
+import { getImageUrl } from "@/lib/helpers";
+import {
+  ArrowLeft,
+  Calendar,
+  Edit,
+  Trash2,
+  Loader2,
+  FileCode,
+  GitCommit,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  FlaskConical,
+  FolderKanban,
+  PauseCircle,
+  StopCircle,
+  Paperclip,
+  File,
+  Image,
+  Video,
+} from "lucide-react";
 
 export default function DailyTaskDetailPage() {
   const params = useParams();
@@ -92,6 +112,22 @@ export default function DailyTaskDetailPage() {
     );
   };
 
+  const getIssueStatusBadge = (status: string) => {
+    const config: Record<string, string> = {
+      OPEN: "bg-red-100 text-red-700",
+      RESOLVED: "bg-green-100 text-green-700",
+      BLOCKED: "bg-yellow-100 text-yellow-700",
+    };
+    return config[status] || config.OPEN;
+  };
+
+  const getDemoFileIcon = (filePath: string) => {
+    const ext = filePath.split(".").pop()?.toLowerCase();
+    if (["jpg", "jpeg", "png", "gif", "webp"].includes(ext || "")) return <Image size={20} className="text-blue-500" />;
+    if (["mp4", "webm", "mov"].includes(ext || "")) return <Video size={20} className="text-purple-500" />;
+    return <File size={20} className="text-slate-400" />;
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -107,39 +143,23 @@ export default function DailyTaskDetailPage() {
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex items-center justify-between">
-            <button
-              onClick={() => router.push("/dashboard/daily-tasks")}
-              className="flex items-center gap-2 text-slate-600 hover:text-[#8a9df0] transition-colors group"
-            >
+            <button onClick={() => router.push("/dashboard/daily-tasks")} className="flex items-center gap-2 text-slate-600 hover:text-[#8a9df0] transition-colors group">
               <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
               <span>Back to Tasks</span>
             </button>
             <div className="flex gap-2">
               <Link href={`/dashboard/daily-tasks/${taskId}/edit`}>
                 <Button variant="outline" className="rounded-xl border-[#8a9df0] text-[#8a9df0] hover:bg-[#8a9df0]/10">
-                  <Edit size={16} className="mr-2" />
-                  Edit
+                  <Edit size={16} className="mr-2" /> Edit
                 </Button>
               </Link>
               {!task.isApproved && (
-                <Button
-                  variant="outline"
-                  onClick={handleApprove}
-                  disabled={approving}
-                  className="rounded-xl border-green-300 text-green-600 hover:bg-green-50"
-                >
-                  {approving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 size={16} className="mr-2" />}
-                  Approve
+                <Button variant="outline" onClick={handleApprove} disabled={approving} className="rounded-xl border-green-300 text-green-600 hover:bg-green-50">
+                  {approving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 size={16} className="mr-2" />} Approve
                 </Button>
               )}
-              <Button
-                variant="outline"
-                onClick={handleDelete}
-                disabled={deleting}
-                className="rounded-xl border-red-300 text-red-600 hover:bg-red-50"
-              >
-                {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 size={16} className="mr-2" />}
-                Delete
+              <Button variant="outline" onClick={handleDelete} disabled={deleting} className="rounded-xl border-red-300 text-red-600 hover:bg-red-50">
+                {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 size={16} className="mr-2" />} Delete
               </Button>
             </div>
           </div>
@@ -148,16 +168,9 @@ export default function DailyTaskDetailPage() {
             <div className="flex items-start justify-between mb-6">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="text-xs font-mono text-[#8a9df0] bg-[#8a9df0]/10 px-3 py-1.5 rounded-xl font-bold">
-                    #{task.taskNumber}
-                  </span>
+                  <span className="text-xs font-mono text-[#8a9df0] bg-[#8a9df0]/10 px-3 py-1.5 rounded-xl font-bold">#{task.taskNumber}</span>
                   {getStatusBadge(task.status)}
-                  {task.isApproved && (
-                    <Badge className="bg-green-100 text-green-700 border-0 shadow-sm gap-1">
-                      <CheckCircle2 size={12} />
-                      Approved
-                    </Badge>
-                  )}
+                  {task.isApproved && <Badge className="bg-green-100 text-green-700 border-0 shadow-sm gap-1"><CheckCircle2 size={12} /> Approved</Badge>}
                 </div>
                 <h2 className="text-2xl font-bold text-slate-800 mb-2">{task.title}</h2>
                 <div className="flex items-center gap-2 text-sm text-slate-500">
@@ -171,8 +184,7 @@ export default function DailyTaskDetailPage() {
               <div className="mb-6">
                 <Link href={`/dashboard/projects/${task.projectId}`} className="inline-block">
                   <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 shadow-sm gap-1.5 px-3 py-1.5 hover:bg-[#8a9df0]/20 transition-colors cursor-pointer">
-                    <FolderKanban size={14} />
-                    {task.project.name}
+                    <FolderKanban size={14} /> {task.project.name}
                   </Badge>
                 </Link>
               </div>
@@ -183,17 +195,7 @@ export default function DailyTaskDetailPage() {
                 <label className="text-sm font-semibold text-slate-700 mb-2 block">Status</label>
                 <div className="flex gap-2 flex-wrap">
                   {(["TODO", "IN_PROGRESS", "DONE", "SUSPENDED", "STOPPED"] as const).map((status) => (
-                    <Button
-                      key={status}
-                      variant={task.status === status ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handleStatusChange(status)}
-                      className={`rounded-xl ${
-                        task.status === status
-                          ? "bg-[#8a9df0] hover:bg-[#7a8ce0] text-white"
-                          : "text-slate-600 hover:border-[#8a9df0]"
-                      }`}
-                    >
+                    <Button key={status} variant={task.status === status ? "default" : "outline"} size="sm" onClick={() => handleStatusChange(status)} className={`rounded-xl ${task.status === status ? "bg-[#8a9df0] hover:bg-[#7a8ce0] text-white" : "text-slate-600 hover:border-[#8a9df0]"}`}>
                       {status.replace("_", " ")}
                     </Button>
                   ))}
@@ -210,42 +212,56 @@ export default function DailyTaskDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {task.filesChanged && task.filesChanged.length > 0 && (
                   <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                      <FileCode size={16} className="text-[#8a9df0]" />
-                      Files Changed
-                    </label>
+                    <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2"><FileCode size={16} className="text-[#8a9df0]" /> Files Changed</label>
                     <div className="bg-white/50 rounded-2xl p-4 border border-white/60 space-y-2">
                       {task.filesChanged.map((file, index) => (
-                        <code key={index} className="block text-sm text-[#8a9df0] bg-[#8a9df0]/5 px-3 py-1.5 rounded-lg">
-                          {file}
-                        </code>
+                        <code key={index} className="block text-sm text-[#8a9df0] bg-[#8a9df0]/5 px-3 py-1.5 rounded-lg">{file}</code>
                       ))}
                     </div>
                   </div>
                 )}
-
                 {task.commits && task.commits.length > 0 && (
                   <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                      <GitCommit size={16} className="text-[#F995E1]" />
-                      Commits
-                    </label>
+                    <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2"><GitCommit size={16} className="text-[#F995E1]" /> Commits</label>
                     <div className="bg-white/50 rounded-2xl p-4 border border-white/60 space-y-2">
                       {task.commits.map((commit, index) => (
-                        <code key={index} className="block text-sm text-slate-700 bg-white/50 px-3 py-1.5 rounded-lg">
-                          {commit}
-                        </code>
+                        <code key={index} className="block text-sm text-slate-700 bg-white/50 px-3 py-1.5 rounded-lg">{commit}</code>
                       ))}
                     </div>
                   </div>
                 )}
               </div>
 
+              {task.demo && task.demo.length > 0 && (
+                <div>
+                  <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2"><Paperclip size={16} className="text-[#8a9df0]" /> Demo Files</label>
+                  <div className="bg-white/50 rounded-2xl p-4 border border-white/60 space-y-2">
+                    {task.demo.map((filePath, index) => {
+                      const url = getImageUrl(filePath);
+                      const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(filePath);
+                      const isVideo = /\.(mp4|webm|mov)$/i.test(filePath);
+                      return (
+                        <div key={index} className="flex items-center gap-3 bg-white/40 rounded-xl p-2">
+                          {isImage ? <img src={url} alt={`Demo ${index + 1}`} className="w-12 h-12 rounded-lg object-cover border" /> : isVideo ? <video src={url} controls className="w-32 h-12 rounded-lg object-cover border" /> : getDemoFileIcon(filePath)}
+                          <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm text-[#8a9df0] hover:underline truncate flex-1">{filePath.split("/").pop()}</a>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {task.issue && (
+                <div>
+                  <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2"><AlertCircle size={16} className="text-red-500" /> Issue / Bug <Badge className={`${getIssueStatusBadge(task.issueStatus)} border-0 text-xs`}>{task.issueStatus}</Badge></label>
+                  <div className="bg-white/50 rounded-2xl p-4 border border-white/60">
+                    <p className="text-slate-700 whitespace-pre-wrap">{task.issue}</p>
+                  </div>
+                </div>
+              )}
+
               <div>
-                <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-green-500" />
-                  Result
-                </label>
+                <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> Result</label>
                 <div className="bg-white/50 rounded-2xl p-4 border border-white/60">
                   <p className="text-slate-700 whitespace-pre-wrap">{task.result}</p>
                 </div>
@@ -253,10 +269,7 @@ export default function DailyTaskDetailPage() {
 
               {task.howToTest && (
                 <div>
-                  <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                    <FlaskConical size={16} className="text-[#8a9df0]" />
-                    How to Test
-                  </label>
+                  <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2"><FlaskConical size={16} className="text-[#8a9df0]" /> How to Test</label>
                   <div className="bg-white/50 rounded-2xl p-4 border border-white/60">
                     <p className="text-slate-700 whitespace-pre-wrap">{task.howToTest}</p>
                   </div>

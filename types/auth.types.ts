@@ -21,6 +21,14 @@ export interface RegisterDto {
   technicalRoleIds?: string[];
 }
 
+export interface UpdateUserByOwnerDto {
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+  status: UserStatus;
+  technicalRoleIds?: string[];
+}
+
 export interface LoginDto {
   email: string;
   password?: string;

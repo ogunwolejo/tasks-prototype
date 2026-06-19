@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -68,8 +69,9 @@ export default function ProjectDetailPage() {
   const [deleting, setDeleting] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<SearchedUser[]>([]);
-  const [searching, setSearching] = useState(false);
+  const [allUsers, setAllUsers] = useState<SearchedUser[]>([]);
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [selectedUser, setSelectedUser] = useState<SearchedUser | null>(null);
   const [showRoleModal, setShowRoleModal] = useState(false);
@@ -79,6 +81,8 @@ export default function ProjectDetailPage() {
 
   const [uploadingProjectImage, setUploadingProjectImage] = useState(false);
   const [deletingProjectImage, setDeletingProjectImage] = useState(false);
+
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const fetchProject = async () => {
     try {
@@ -104,6 +108,26 @@ export default function ProjectDetailPage() {
     if (projectId) fetchProject();
   }, [projectId]);
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowUserDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const fetchAllUsers = async () => {
+    try {
+      setLoadingUsers(true);
+      const results = await projectApi.searchUsers("", projectId);
+      setAllUsers(results);
+    } catch {
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
 
   const handleProjectImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -147,22 +171,8 @@ export default function ProjectDetailPage() {
     }
   };
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
-    try {
-      setSearching(true);
-      const results = await projectApi.searchUsers(searchQuery, projectId);
-      setSearchResults(results);
-    } catch (error: any) {
-      toast.error("Failed to search users");
-    } finally {
-      setSearching(false);
-    }
-  };
-
   const handleSelectUser = (user: SearchedUser) => {
     setSelectedUser(user);
-    setSearchResults([]);
     setSearchQuery(`${user.firstName} ${user.lastName}`);
     setSelectedRoleId("");
     setShowRoleModal(true);
@@ -426,7 +436,8 @@ export default function ProjectDetailPage() {
                           setShowSearch(!showSearch);
                           setSelectedUser(null);
                           setSearchQuery("");
-                          setSearchResults([]);
+                          setShowUserDropdown(false);
+                          if (!showSearch) fetchAllUsers();
                         }}
                         className="rounded-xl border-[#8a9df0] text-[#8a9df0] hover:bg-[#8a9df0]/10"
                       >
@@ -440,72 +451,101 @@ export default function ProjectDetailPage() {
                 {isOwner && showSearch && (
                   <div className="mb-6 bg-white/40 rounded-2xl p-4 border border-white/60 space-y-3">
                     <p className="text-sm font-medium text-slate-600">Search users to add</p>
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <Input
-                          value={searchQuery}
-                          onChange={(e) => {
-                            setSearchQuery(e.target.value);
+                    <div className="relative" ref={searchRef}>
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 z-10" />
+                      <Input
+                        value={searchQuery}
+                        onChange={(e) => {
+                          setSearchQuery(e.target.value);
+                          setShowUserDropdown(true);
+                          setSelectedUser(null);
+                        }}
+                        onFocus={() => {
+                          setShowUserDropdown(true);
+                          if (allUsers.length === 0) fetchAllUsers();
+                        }}
+                        placeholder="Search by name, email, or role..."
+                        className="pl-10 pr-10 bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12"
+                        disabled={addingMember}
+                      />
+                      {searchQuery && (
+                        <button
+                          onClick={() => {
+                            setSearchQuery("");
                             setSelectedUser(null);
+                            setShowUserDropdown(false);
                           }}
-                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          placeholder="Search by name or email..."
-                          className="pl-10 bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12"
-                          disabled={addingMember}
-                        />
-                        {searchQuery && (
-                          <button
-                            onClick={() => {
-                              setSearchQuery("");
-                              setSelectedUser(null);
-                              setSearchResults([]);
-                            }}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                          >
-                            <X size={16} />
-                          </button>
-                        )}
-                      </div>
-                      <Button
-                        onClick={handleSearch}
-                        disabled={searching || !searchQuery.trim()}
-                        className="bg-[#8a9df0] hover:bg-[#7a8ce0] text-white rounded-xl"
-                      >
-                        {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
-                      </Button>
-                    </div>
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 z-10"
+                        >
+                          <X size={16} />
+                        </button>
+                      )}
 
-                    {searchResults.length > 0 && !selectedUser && (
-                      <div className="space-y-1 max-h-40 overflow-y-auto">
-                        {searchResults.map((u) => (
-                          <button
-                            key={u.id}
-                            onClick={() => handleSelectUser(u)}
-                            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/60 transition-colors text-left"
-                          >
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/20 flex items-center justify-center text-[#8a9df0] font-bold">
-                              {u.firstName?.[0]}
-                              {u.lastName?.[0]}
+                      {showUserDropdown && (
+                        <div className="absolute z-20 mt-1 w-full bg-white rounded-2xl border border-white/60 shadow-xl max-h-64 overflow-y-auto">
+                          {loadingUsers ? (
+                            <div className="flex justify-center py-6">
+                              <Loader2 className="h-5 w-5 animate-spin text-[#8a9df0]" />
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="font-medium text-slate-800">
-                                {u.firstName} {u.lastName}
-                              </p>
-                              <p className="text-xs text-slate-500">{u.email}</p>
-                            </div>
-                            <div className="flex gap-1">
-                              {u.technicalRoles?.map((tr) => (
-                                <Badge key={tr.technicalRole.id} className="bg-white/60 border-0 text-[10px]">
-                                  {tr.technicalRole.name}
-                                </Badge>
-                              ))}
-                            </div>
-                            <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0">{u.role}</Badge>
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                          ) : allUsers.length === 0 ? (
+                            <p className="text-sm text-slate-400 text-center py-6">No users available</p>
+                          ) : (
+                            allUsers
+                              .filter((u) => {
+                                if (!searchQuery.trim()) return true;
+                                const q = searchQuery.toLowerCase();
+                                return (
+                                  u.firstName?.toLowerCase().includes(q) ||
+                                  u.lastName?.toLowerCase().includes(q) ||
+                                  u.email?.toLowerCase().includes(q) ||
+                                  u.role?.toLowerCase().includes(q)
+                                );
+                              })
+                              .map((u) => (
+                                <button
+                                  key={u.id}
+                                  onClick={() => {
+                                    handleSelectUser(u);
+                                    setShowUserDropdown(false);
+                                  }}
+                                  className="w-full flex items-center gap-3 p-3 hover:bg-[#8a9df0]/5 transition-colors text-left border-b border-white/40 last:border-0"
+                                >
+                                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/20 flex items-center justify-center text-[#8a9df0] font-bold text-sm shrink-0">
+                                    {u.firstName?.[0]}{u.lastName?.[0]}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <p className="font-medium text-slate-800 text-sm">
+                                      {u.firstName} {u.lastName}
+                                    </p>
+                                    <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                                  </div>
+                                  <div className="flex gap-1">
+                                    {u.technicalRoles?.slice(0, 2).map((tr) => (
+                                      <Badge key={tr.technicalRole.id} className="bg-white/60 border-0 text-[10px]">
+                                        {tr.technicalRole.name}
+                                      </Badge>
+                                    ))}
+                                    {(u.technicalRoles?.length || 0) > 2 && (
+                                      <Badge className="bg-white/60 border-0 text-[10px]">+{u.technicalRoles!.length - 2}</Badge>
+                                    )}
+                                  </div>
+                                  <Badge
+                                    className={`${
+                                      u.role === "OWNER"
+                                        ? "bg-amber-100 text-amber-700"
+                                        : u.role === "SUPPORTER"
+                                        ? "bg-purple-100 text-purple-700"
+                                        : "bg-[#8a9df0]/10 text-[#8a9df0]"
+                                    } border-0 text-xs shrink-0`}
+                                  >
+                                    {u.role}
+                                  </Badge>
+                                </button>
+                              ))
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -618,7 +658,7 @@ export default function ProjectDetailPage() {
                     >
                       <Icon size={18} className={isSelected ? "" : "text-[#8a9df0]"} />
                     </div>
-                    <span className={`font-medium text-sm capitalize ${isSelected ? "" : ""}`}>{role.name}</span>
+                    <span className={`font-medium text-sm capitalize`}>{role.name}</span>
                     {isSelected && (
                       <div className="ml-auto w-5 h-5 rounded-full bg-white/60 flex items-center justify-center">
                         <div className="w-3 h-3 rounded-full bg-current" />

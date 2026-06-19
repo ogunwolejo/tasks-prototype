@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { dailyTaskApi } from "@/services/daily-task.service";
 import { projectApi } from "@/services/project.service";
 import { Project } from "@/types/project.types";
@@ -29,6 +30,8 @@ export default function EditDailyTaskPage() {
     result: "",
     howToTest: "",
     projectId: "",
+    issue: "",
+    issueStatus: "OPEN" as "OPEN" | "RESOLVED" | "BLOCKED",
   });
 
   useEffect(() => {
@@ -50,6 +53,8 @@ export default function EditDailyTaskPage() {
         result: data.result,
         howToTest: data.howToTest,
         projectId: data.projectId || "",
+        issue: data.issue || "",
+        issueStatus: data.issueStatus || "OPEN",
       });
     } catch (error: any) {
       toast.error("Failed to load task");
@@ -63,9 +68,7 @@ export default function EditDailyTaskPage() {
     try {
       const res = await projectApi.getAll(1, 100);
       setProjects(res.data.filter(p => p.status === "ACTIVE"));
-    } catch (error) {
-      console.error("Failed to fetch projects");
-    }
+    } catch {}
   };
 
   const handleArrayChange = (field: "filesChanged" | "commits", index: number, value: string) => {
@@ -96,6 +99,7 @@ export default function EditDailyTaskPage() {
         filesChanged: formData.filesChanged.filter(f => f.trim()),
         commits: formData.commits.filter(c => c.trim()),
         projectId: formData.projectId || undefined,
+        issue: formData.issue.trim() || undefined,
       };
       await dailyTaskApi.update(taskId, payload);
       toast.success("Task updated successfully");
@@ -119,10 +123,7 @@ export default function EditDailyTaskPage() {
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-3xl mx-auto">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-slate-600 hover:text-[#8a9df0] transition-colors group mb-6"
-          >
+          <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-600 hover:text-[#8a9df0] transition-colors group mb-6">
             <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
             <span>Back</span>
           </button>
@@ -142,174 +143,85 @@ export default function EditDailyTaskPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700 ml-1">Date *</label>
-                  <Input
-                    type="date"
-                    value={formData.taskDate}
-                    onChange={(e) => setFormData({ ...formData, taskDate: e.target.value })}
-                    className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12"
-                    required
-                    disabled={saving}
-                  />
+                  <Input type="date" value={formData.taskDate} onChange={(e) => setFormData({ ...formData, taskDate: e.target.value })} className="bg-white/50 border-white/60 rounded-xl h-12" required disabled={saving} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700 ml-1">Task Number *</label>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={20}
-                    value={formData.taskNumber}
-                    onChange={(e) => setFormData({ ...formData, taskNumber: parseInt(e.target.value) })}
-                    className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12"
-                    required
-                    disabled={saving}
-                  />
+                  <Input type="number" min={1} max={20} value={formData.taskNumber} onChange={(e) => setFormData({ ...formData, taskNumber: parseInt(e.target.value) })} className="bg-white/50 border-white/60 rounded-xl h-12" required disabled={saving} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700 ml-1">Project</label>
-                  <select
-                    value={formData.projectId}
-                    onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-                    className="w-full h-12 bg-white/50 border border-white/60 rounded-xl px-4 text-slate-800 outline-none focus:ring-[#C8D9FC] focus:border-[#8a9df0]"
-                    disabled={saving}
-                  >
+                  <select value={formData.projectId} onChange={(e) => setFormData({ ...formData, projectId: e.target.value })} className="w-full h-12 bg-white/50 border border-white/60 rounded-xl px-4 text-slate-800 outline-none" disabled={saving}>
                     <option value="">No project</option>
-                    {projects.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
+                    {projects.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
                   </select>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 ml-1">Title *</label>
-                <Input
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g., Implement Google OAuth"
-                  className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12"
-                  required
-                  disabled={saving}
-                />
+                <Input value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="e.g., Implement Google OAuth" className="bg-white/50 border-white/60 rounded-xl h-12" required disabled={saving} />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 ml-1">Description *</label>
-                <Textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Detailed description of what you did..."
-                  className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl min-h-[100px] resize-none"
-                  required
-                  disabled={saving}
-                />
+                <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Detailed description..." className="bg-white/50 border-white/60 rounded-xl min-h-[100px] resize-none" required disabled={saving} />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 ml-1">Files Changed</label>
                 {formData.filesChanged.map((file, index) => (
                   <div key={index} className="flex gap-2">
-                    <Input
-                      value={file}
-                      onChange={(e) => handleArrayChange("filesChanged", index, e.target.value)}
-                      placeholder="src/auth/strategy.ts"
-                      className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12 flex-1"
-                      disabled={saving}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeArrayItem("filesChanged", index)}
-                      className="text-slate-400 hover:text-red-500 rounded-xl"
-                      disabled={saving}
-                    >
-                      <Trash2 size={16} />
-                    </Button>
+                    <Input value={file} onChange={(e) => handleArrayChange("filesChanged", index, e.target.value)} placeholder="src/auth/strategy.ts" className="bg-white/50 border-white/60 rounded-xl h-12 flex-1" disabled={saving} />
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeArrayItem("filesChanged", index)} className="text-slate-400 hover:text-red-500 rounded-xl" disabled={saving}><Trash2 size={16} /></Button>
                   </div>
                 ))}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => addArrayItem("filesChanged")}
-                  className="text-[#8a9df0] rounded-xl"
-                  disabled={saving}
-                >
-                  <Plus size={16} className="mr-1" /> Add file
-                </Button>
+                <Button type="button" variant="ghost" onClick={() => addArrayItem("filesChanged")} className="text-[#8a9df0] rounded-xl" disabled={saving}><Plus size={16} className="mr-1" /> Add file</Button>
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 ml-1">Commits</label>
                 {formData.commits.map((commit, index) => (
                   <div key={index} className="flex gap-2">
-                    <Input
-                      value={commit}
-                      onChange={(e) => handleArrayChange("commits", index, e.target.value)}
-                      placeholder="feat: added feature"
-                      className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl h-12 flex-1"
-                      disabled={saving}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeArrayItem("commits", index)}
-                      className="text-slate-400 hover:text-red-500 rounded-xl"
-                      disabled={saving}
-                    >
-                      <Trash2 size={16} />
-                    </Button>
+                    <Input value={commit} onChange={(e) => handleArrayChange("commits", index, e.target.value)} placeholder="feat: added feature" className="bg-white/50 border-white/60 rounded-xl h-12 flex-1" disabled={saving} />
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeArrayItem("commits", index)} className="text-slate-400 hover:text-red-500 rounded-xl" disabled={saving}><Trash2 size={16} /></Button>
                   </div>
                 ))}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => addArrayItem("commits")}
-                  className="text-[#8a9df0] rounded-xl"
-                  disabled={saving}
-                >
-                  <Plus size={16} className="mr-1" /> Add commit
-                </Button>
+                <Button type="button" variant="ghost" onClick={() => addArrayItem("commits")} className="text-[#8a9df0] rounded-xl" disabled={saving}><Plus size={16} className="mr-1" /> Add commit</Button>
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 ml-1">Result *</label>
-                <Textarea
-                  value={formData.result}
-                  onChange={(e) => setFormData({ ...formData, result: e.target.value })}
-                  placeholder="What was the outcome?"
-                  className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl min-h-[80px] resize-none"
-                  required
-                  disabled={saving}
-                />
+                <Textarea value={formData.result} onChange={(e) => setFormData({ ...formData, result: e.target.value })} placeholder="What was the outcome?" className="bg-white/50 border-white/60 rounded-xl min-h-[80px] resize-none" required disabled={saving} />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 ml-1">How to Test</label>
-                <Textarea
-                  value={formData.howToTest}
-                  onChange={(e) => setFormData({ ...formData, howToTest: e.target.value })}
-                  placeholder="1. Run the app\n2. Test endpoint"
-                  className="bg-white/50 border-white/60 focus-visible:ring-[#C8D9FC] rounded-xl min-h-[80px] resize-none"
-                  disabled={saving}
-                />
+                <Textarea value={formData.howToTest} onChange={(e) => setFormData({ ...formData, howToTest: e.target.value })} placeholder="1. Run the app\n2. Test endpoint" className="bg-white/50 border-white/60 rounded-xl min-h-[80px] resize-none" disabled={saving} />
+              </div>
+
+              <div className="border-t border-white/40 pt-5">
+                <div className="flex items-center gap-2.5 mb-3">
+                  <div className="p-1.5 bg-gradient-to-br from-red-100 to-orange-100 rounded-lg text-red-500">
+                    <Trash2 size={16} />
+                  </div>
+                  <h3 className="font-semibold text-slate-800 text-sm">Issue / Bug (Optional)</h3>
+                </div>
+                <div className="space-y-3">
+                  <Textarea value={formData.issue} onChange={(e) => setFormData({ ...formData, issue: e.target.value })} placeholder="Describe any issue or bug encountered..." className="bg-white/50 border-white/60 rounded-xl min-h-[80px] resize-none" disabled={saving} />
+                  <div className="flex gap-2">
+                    {(["OPEN", "RESOLVED", "BLOCKED"] as const).map((s) => (
+                      <Badge key={s} onClick={() => setFormData({ ...formData, issueStatus: s })} className={`cursor-pointer border-0 ${formData.issueStatus === s ? s === "OPEN" ? "bg-red-100 text-red-700" : s === "RESOLVED" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700" : "bg-slate-100 text-slate-500"}`}>
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="pt-4 flex gap-3 justify-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => router.back()}
-                  className="rounded-xl text-slate-600 hover:bg-slate-100"
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={saving}
-                  className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] hover:opacity-90 text-white rounded-xl px-8 shadow-md shadow-[#8a9df0]/20"
-                >
+                <Button type="button" variant="ghost" onClick={() => router.back()} className="rounded-xl text-slate-600 hover:bg-slate-100" disabled={saving}>Cancel</Button>
+                <Button type="submit" disabled={saving} className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] hover:opacity-90 text-white rounded-xl px-8 shadow-md shadow-[#8a9df0]/20">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
                 </Button>
               </div>

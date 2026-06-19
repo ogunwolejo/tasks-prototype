@@ -15,6 +15,7 @@ import {
   UpdateProfileDto,
   UpdateProfileImageDto,
   UpdateProfileImageResponse,
+  UpdateUserByOwnerDto,
 } from "@/types/auth.types";
 
 export const authApi = {
@@ -67,6 +68,10 @@ export const authApi = {
     const response = await api.post<AuthResponse>("/auth/reset-password", data);
     return response.data;
   },
+  updateUser: async (userId: string, data: UpdateUserByOwnerDto): Promise<any> => {
+  const response = await api.patch(`/auth/users/${userId}`, data);
+  return response.data;
+},
 };
 
 export const userApi = {
@@ -99,6 +104,16 @@ export const technicalRoleApi = {
 
   create: async (data: { name: string }): Promise<TechnicalRole> => {
     const response = await api.post("/technical-roles", data);
+    return response.data;
+  },
+
+  update: async (id: string, data: { name: string }): Promise<TechnicalRole> => {
+    const response = await api.patch(`/technical-roles/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: string): Promise<{ message: string }> => {
+    const response = await api.delete(`/technical-roles/${id}`);
     return response.data;
   },
 };

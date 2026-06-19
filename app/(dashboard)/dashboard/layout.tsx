@@ -32,7 +32,7 @@ const tabRoutes: Record<string, string> = {
   "Projects": "/dashboard/projects",
   "Employees": "/dashboard/employees",
   "Profile": "/dashboard/profile",
-  "Roles": "/dashboard/roles",
+  "Technical Roles": "/dashboard/roles",
   "Tasks": "/dashboard/daily-tasks",
   "Tasks - All": "/dashboard/daily-tasks",
   "Tasks - Daily": "/dashboard/daily-tasks",
@@ -47,7 +47,7 @@ function getActiveTabFromPath(pathname: string): string {
   if (pathname.startsWith("/dashboard/projects")) return "Projects";
   if (pathname.startsWith("/dashboard/employees")) return "Employees";
   if (pathname.startsWith("/dashboard/profile")) return "Profile";
-  if (pathname.startsWith("/dashboard/roles")) return "Roles";
+  if (pathname.startsWith("/dashboard/roles")) return "Technical Roles";
   if (pathname.startsWith("/dashboard/daily-tasks")) return "Tasks - Daily";
   if (pathname.startsWith("/dashboard/issues")) return "Issues & Bugs";
   if (pathname.startsWith("/dashboard/reports")) return "Reports";

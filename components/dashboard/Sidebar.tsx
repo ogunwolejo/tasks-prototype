@@ -18,6 +18,7 @@ import {
 import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useCallback } from "react";
+import { useUserStore } from "@/stores/useUserStore";
 
 interface SidebarProps {
   activeTab: string;
@@ -40,7 +41,9 @@ export function Sidebar({
   const [isDesktop, setIsDesktop] = useState(false);
   const [openTooltipIndex, setOpenTooltipIndex] = useState<number | null>(null);
 
-  // Detect if we're on desktop (lg breakpoint)
+  const { user } = useUserStore();
+  const isOwner = user?.role === "OWNER";
+
   useEffect(() => {
     const checkDesktop = () => {
       setIsDesktop(window.innerWidth >= 1024);
@@ -51,7 +54,6 @@ export function Sidebar({
     return () => window.removeEventListener("resize", checkDesktop);
   }, []);
 
-  // Lock body scroll when sidebar is open on mobile/tablet
   useEffect(() => {
     if (isOpen && !isDesktop) {
       document.body.style.overflow = "hidden";
@@ -63,22 +65,17 @@ export function Sidebar({
     };
   }, [isOpen, isDesktop]);
 
-  // Handle collapse animation state
   const handleToggleCollapse = () => {
     setIsAnimating(true);
     onToggleCollapse?.();
-
-    // Reset animation state after sidebar animation completes
     setTimeout(() => {
       setIsAnimating(false);
     }, 300);
   };
 
-  // Handle tooltip state changes - close other tooltips when one opens
   const handleTooltipChange = useCallback(
     (index: number, isOpen: boolean) => {
       if (isOpen) {
-        // Close previous tooltip by updating the index
         setOpenTooltipIndex(index);
       } else if (openTooltipIndex === index) {
         setOpenTooltipIndex(null);
@@ -87,7 +84,6 @@ export function Sidebar({
     [openTooltipIndex],
   );
 
-  // Determine if we're in drawer mode (mobile/tablet)
   const isDrawerMode = !isDesktop;
 
   const navItems = [
@@ -101,19 +97,29 @@ export function Sidebar({
       label: "Projects",
       tab: "Projects",
     },
+    ...(isOwner
+      ? [
+          {
+            icon: <Users size={20} />,
+            label: "Employees",
+            tab: "Employees",
+          },
+        ]
+      : []),
     {
-      icon: <Users size={20} />,
-      label: "Employees",
-      tab: "Employees",
+      icon: <User size={20} />,
+      label: "Profile",
+      tab: "Profile",
     },
-     {
-    icon: <User size={20} />,
-    label: "Profile",
-    tab: "Profile",
-  },
-    { icon: <Tag size={20} />, 
-    label: "Technical Roles", 
-    tab: "Technical Roles" },
+    ...(isOwner
+      ? [
+          {
+            icon: <Tag size={20} />,
+            label: "Technical Roles",
+            tab: "Technical Roles",
+          },
+        ]
+      : []),
     {
       icon: <CheckSquare size={20} />,
       label: "Tasks",
@@ -145,7 +151,6 @@ export function Sidebar({
 
   return (
     <>
-      {/* Overlay for mobile/tablet - with animation */}
       <div
         className={`
           fixed inset-0 gradient-dashboard/40 backdrop-blur-sm z-40 lg:hidden
@@ -156,7 +161,6 @@ export function Sidebar({
         aria-hidden="true"
       />
 
-      {/* Sidebar - SAME STYLE for both drawer and desktop */}
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-50
@@ -166,26 +170,16 @@ export function Sidebar({
           border-r border-white/50
           
           ${
-            // Mobile/Tablet: drawer behavior
             isOpen
               ? "translate-x-0 shadow-2xl"
               : "-translate-x-full lg:translate-x-0"
           }
           
-          ${
-            // Desktop: always visible
-            "lg:translate-x-0 lg:shadow-none"
-          }
+          lg:translate-x-0 lg:shadow-none
           
-          ${
-            // Width - SAME for both modes, only changes with collapse on desktop
-            isCollapsed ? "lg:w-[72px] w-64" : "w-64 xl:w-72"
-          }
+          ${isCollapsed ? "lg:w-[72px] w-64" : "w-64 xl:w-72"}
           
-          ${
-            // Border radius - SAME for both modes
-            "rounded-tr-3xl rounded-br-3xl lg:rounded-tl-3xl lg:rounded-bl-3xl lg:rounded-tr-none lg:rounded-br-none"
-          }
+          rounded-tr-3xl rounded-br-3xl lg:rounded-tl-3xl lg:rounded-bl-3xl lg:rounded-tr-none lg:rounded-br-none
         `}
         role="navigation"
         aria-label="Main navigation"
@@ -195,7 +189,6 @@ export function Sidebar({
             isCollapsed ? "lg:px-2 lg:py-4 p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
           }`}
         >
-          {/* Header Section - SAME STYLE */}
           <div
             className={`flex items-center transition-all duration-300 ${
               isCollapsed
@@ -203,7 +196,6 @@ export function Sidebar({
                 : "justify-between mb-8 lg:mb-10"
             }`}
           >
-            {/* Logo */}
             <div
               className={`flex items-center gap-3 px-2 transition-all duration-300 ${
                 isCollapsed ? "lg:px-0 lg:flex-col lg:gap-1" : ""
@@ -229,7 +221,6 @@ export function Sidebar({
               </span>
             </div>
 
-            {/* Close button for mobile/tablet only */}
             <Button
               variant="ghost"
               size="icon"
@@ -241,7 +232,6 @@ export function Sidebar({
             </Button>
           </div>
 
-          {/* Collapse/Expand button - at top on desktop */}
           <div
             className={`hidden lg:flex items-center justify-center transition-all duration-300 ${
               isCollapsed ? "mb-4" : "mb-6"
@@ -277,7 +267,6 @@ export function Sidebar({
             </Button>
           </div>
 
-          {/* Navigation Items */}
           <nav
             className={`flex-1 overflow-y-auto custom-scrollbar transition-all duration-300 ${
               isCollapsed ? "lg:space-y-2 space-y-1.5" : "space-y-1.5"
@@ -318,7 +307,6 @@ export function Sidebar({
             ))}
           </nav>
 
-          {/* Settings at bottom - SAME STYLE */}
           <div
             className={`pt-4 border-t border-white/30 transition-all duration-300 ${
               isCollapsed ? "lg:mt-2" : "mt-4"

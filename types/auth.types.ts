@@ -1,12 +1,20 @@
 export type UserRole = "OWNER" | "EMPLOYEE" | "SUPPORTER";
 export type UserStatus = "ACTIVE" | "INACTIVE";
 
+
 export interface User {
   id: string;
   email: string;
   firstName: string;
   lastName: string;
   profileImage?: string | null;
+  phoneNumber?: string | null;
+  country?: string | null;
+  instagram?: string | null;
+  telegram?: string | null;
+  linkedin?: string | null;
+  github?: string | null;
+  portfolio?: string | null;
   role: UserRole;
   status: UserStatus;
   createdAt: string;
@@ -86,6 +94,13 @@ export interface ChangePasswordDto {
 export interface UpdateProfileDto {
   firstName: string;
   lastName: string;
+  phoneNumber?: string;
+  country?: string;
+  instagram?: string;
+  telegram?: string;
+  linkedin?: string;
+  github?: string;
+  portfolio?: string;
 }
 
 export interface UpdateProfileImageDto {

@@ -1,4 +1,3 @@
-// stores/useUserStore.ts
 import { create } from "zustand";
 import { User } from "@/types/auth.types";
 import { authApi } from "@/services/auth.service";
@@ -11,6 +10,7 @@ interface UserState {
   setUser: (user: User) => void;
   clearUser: () => void;
   fetchUser: (force?: boolean) => Promise<void>;
+  hydrate: () => void;
 }
 
 export const useUserStore = create<UserState>((set, get) => ({
@@ -19,28 +19,62 @@ export const useUserStore = create<UserState>((set, get) => ({
   error: null,
   isAuthenticated: false,
 
-  setUser: (user) => set({ user, error: null, isAuthenticated: true }),
+  setUser: (user) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("user", JSON.stringify(user));
+    }
+    set({ user, error: null, isAuthenticated: true, isLoading: false });
+  },
 
-  clearUser: () =>
-    set({ user: null, error: null, isLoading: false, isAuthenticated: false }),
+  clearUser: () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("user");
+    }
+    set({ user: null, error: null, isLoading: false, isAuthenticated: false });
+  },
+
+  hydrate: () => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("user");
+      if (stored) {
+        try {
+          const user = JSON.parse(stored) as User;
+          set({ user, isAuthenticated: true, isLoading: false });
+        } catch {
+          localStorage.removeItem("user");
+        }
+      }
+    }
+  },
 
   fetchUser: async (force = false) => {
-    if (!force && get().user) return;
+    const current = get().user;
+    if (!force && current) return;
 
     set({ isLoading: true, error: null });
 
     try {
       const userData = await authApi.getProfile();
       set({ user: userData, isLoading: false, isAuthenticated: true });
+      if (typeof window !== "undefined") {
+        localStorage.setItem("user", JSON.stringify(userData));
+      }
     } catch (error: any) {
       if (error?.name === "AbortError") return;
-
       set({
         user: null,
         isAuthenticated: false,
         error: error?.response?.data?.message || "Error fetching user profile",
         isLoading: false,
       });
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
+      }
     }
   },
 }));
+
+// Hydrate immediately on import
+if (typeof window !== "undefined") {
+  useUserStore.getState().hydrate();
+}

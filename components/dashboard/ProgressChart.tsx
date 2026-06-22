@@ -1,46 +1,61 @@
-// components/dashboard/ProgressChart.tsx
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { dashboardApi } from "@/services/dashboard.service";
+import { ProgressData } from "@/types/dashboard.types";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+import { Loader2 } from "lucide-react";
+
+const COLORS = ["#94a3b8", "#8a9df0", "#4ade80", "#facc15", "#f87171"];
 
 export function ProgressChart() {
+  const [data, setData] = useState<ProgressData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try { setLoading(true); setData(await dashboardApi.getProgressChart()); }
+    catch { console.error("Failed to fetch progress"); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-white/40 rounded-3xl p-6 border border-white/60 h-80 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  const chartData = [
+    { name: "Todo", value: data.todo },
+    { name: "In Progress", value: data.inProgress },
+    { name: "Done", value: data.done },
+    { name: "Suspended", value: data.suspended },
+    { name: "Stopped", value: data.stopped },
+  ].filter((d) => d.value > 0);
+
   return (
-    <Card className="bg-white/40 backdrop-blur-md border-white/60 shadow-sm">
-      <CardHeader>
-        <CardTitle className="text-sm lg:text-base font-medium text-slate-800">
-          Today's Progress
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center">
-        <div
-          className="relative w-32 h-32 lg:w-40 lg:h-40 rounded-full flex items-center justify-center"
-          style={{
-            background:
-              "conic-gradient(#8a9df0 0% 65%, #F995E1 65% 85%, #E3D7FF 85% 100%)",
-          }}
-        >
-          <div className="w-24 h-24 lg:w-28 lg:h-28 bg-[#f2f4fe] rounded-full flex items-center justify-center flex-col shadow-inner backdrop-blur-xl">
-            <span className="text-xl lg:text-2xl font-bold text-slate-800">
-              65%
-            </span>
-            <span className="text-[10px] lg:text-xs text-slate-500">Done</span>
-          </div>
-        </div>
-        <div className="mt-4 lg:mt-6 flex flex-wrap justify-center gap-3 lg:gap-4 w-full text-[10px] lg:text-xs text-slate-600">
-          <div className="flex items-center gap-1">
-            <div className="w-2.5 h-2.5 lg:w-3 lg:h-3 rounded-full bg-[#8a9df0]" />
-            Done
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2.5 h-2.5 lg:w-3 lg:h-3 rounded-full bg-[#F995E1]" />
-            In Progress
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2.5 h-2.5 lg:w-3 lg:h-3 rounded-full bg-[#E3D7FF]" />
-            Todo
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="bg-white/40 rounded-3xl p-6 border border-white/60">
+      <h3 className="text-lg font-bold text-slate-800 mb-4">Task Progress</h3>
+      {chartData.length === 0 ? (
+        <p className="text-sm text-slate-500 text-center py-12">No data yet</p>
+      ) : (
+        <ResponsiveContainer width="100%" height={240}>
+          <PieChart>
+            <Pie data={chartData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={3} dataKey="value">
+              {chartData.map((_, index) => (
+                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip contentStyle={{ backgroundColor: "rgba(255,255,255,0.9)", border: "1px solid #e2e8f0", borderRadius: "12px" }} />
+            <Legend />
+          </PieChart>
+        </ResponsiveContainer>
+      )}
+    </div>
   );
 }

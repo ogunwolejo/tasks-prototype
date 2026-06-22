@@ -12,10 +12,21 @@ import {
 } from "@/types/project.types";
 
 export const projectApi = {
-  create: async (data: CreateProjectDto): Promise<Project> => {
-    const response = await api.post("/projects", data);
-    return response.data;
-  },
+  create: async (data: CreateProjectDto, documents?: File[]): Promise<Project> => {
+  const formData = new FormData();
+  formData.append("name", data.name);
+  if (data.description) formData.append("description", data.description);
+  if (data.repositories && data.repositories.length > 0) {
+    data.repositories.forEach((repo) => formData.append("repositories[]", repo));
+  }
+  if (documents && documents.length > 0) {
+    documents.forEach((file) => formData.append("documents", file));
+  }
+  const response = await api.post("/projects", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return response.data;
+},
 
   getAll: async (page = 1, limit = 10): Promise<PaginatedProjectsResponse> => {
     const response = await api.get("/projects", { params: { page, limit } });

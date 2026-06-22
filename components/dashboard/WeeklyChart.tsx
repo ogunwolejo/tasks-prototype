@@ -1,46 +1,47 @@
-// components/dashboard/WeeklyChart.tsx
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { dashboardApi } from "@/services/dashboard.service";
+import { WeeklyChartData } from "@/types/dashboard.types";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { Loader2 } from "lucide-react";
+
+const COLORS = ["#8a9df0", "#F995E1"];
 
 export function WeeklyChart() {
-  const data = [
-    { day: "Mon", height: 40 },
-    { day: "Tue", height: 70 },
-    { day: "Wed", height: 45 },
-    { day: "Thu", height: 90 },
-    { day: "Fri", height: 65 },
-    { day: "Sat", height: 30 },
-    { day: "Sun", height: 80 },
-  ];
+  const [data, setData] = useState<WeeklyChartData[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try { setLoading(true); setData(await dashboardApi.getWeeklyChart()); }
+    catch { console.error("Failed to fetch weekly chart"); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-white/40 rounded-3xl p-6 border border-white/60 h-80 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
+      </div>
+    );
+  }
 
   return (
-    <Card className="bg-white/40 backdrop-blur-md border-white/60 shadow-sm">
-      <CardHeader>
-        <CardTitle className="text-sm lg:text-base font-medium text-slate-800">
-          Task Completion (Weekly)
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="h-40 lg:h-48 flex items-end justify-between gap-1 lg:gap-2 px-1 lg:px-2">
-          {data.map((item, i) => (
-            <div
-              key={i}
-              className="flex flex-col items-center gap-2 flex-1 group"
-            >
-              <div className="w-full bg-white/50 rounded-t-lg relative flex items-end overflow-hidden h-full">
-                <div
-                  className="w-full bg-gradient-to-t from-[#8a9df0] to-[#C8D9FC] rounded-t-lg group-hover:opacity-80 transition-opacity"
-                  style={{ height: `${item.height}%` }}
-                />
-              </div>
-              <span className="text-[10px] lg:text-xs text-slate-500 font-medium">
-                {item.day}
-              </span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+    <div className="bg-white/40 rounded-3xl p-6 border border-white/60">
+      <h3 className="text-lg font-bold text-slate-800 mb-4">This Week</h3>
+      <ResponsiveContainer width="100%" height={280}>
+        <BarChart data={data} barGap={4}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <XAxis dataKey="day" tick={{ fill: "#64748b", fontSize: 12 }} />
+          <YAxis tick={{ fill: "#64748b", fontSize: 12 }} />
+          <Tooltip contentStyle={{ backgroundColor: "rgba(255,255,255,0.9)", border: "1px solid #e2e8f0", borderRadius: "12px" }} />
+          <Legend />
+          <Bar dataKey="tasks" name="Tasks" fill={COLORS[0]} radius={[8, 8, 0, 0]} />
+          <Bar dataKey="issues" name="Issues" fill={COLORS[1]} radius={[8, 8, 0, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

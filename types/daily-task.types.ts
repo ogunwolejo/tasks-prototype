@@ -26,6 +26,11 @@ export interface DailyTask {
     name: string;
     ownerId: string;
   };
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
 }
 
 export interface CreateDailyTaskDto {

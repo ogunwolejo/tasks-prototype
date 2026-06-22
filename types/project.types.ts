@@ -5,15 +5,13 @@ export interface Project {
   name: string;
   description: string | null;
   image?: string | null;
+  documents: string[];
+  repositories: string[];
   status: ProjectStatus;
   ownerId: string;
   createdAt: string;
   updatedAt: string;
-  _count?: {
-    dailyTasks: number;
-    dailyIssues: number;
-    weeklyReports: number;
-  };
+  _count?: { dailyTasks: number; dailyIssues: number; weeklyReports: number; };
 }
 
 export interface ProjectDetail extends Project {
@@ -25,6 +23,7 @@ export interface ProjectDetail extends Project {
 export interface CreateProjectDto {
   name: string;
   description?: string;
+  repositories?: string[];
 }
 
 export interface UpdateProjectDto {

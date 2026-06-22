@@ -71,7 +71,7 @@ export const authApi = {
   updateUser: async (userId: string, data: UpdateUserByOwnerDto): Promise<any> => {
   const response = await api.patch(`/auth/users/${userId}`, data);
   return response.data;
-},
+}
 };
 
 export const userApi = {

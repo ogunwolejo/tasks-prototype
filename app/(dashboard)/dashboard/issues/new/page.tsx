@@ -10,7 +10,10 @@ import { dailyIssueApi } from "@/services/daily-issue.service";
 import { projectApi } from "@/services/project.service";
 import { Project } from "@/types/project.types";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Loader2, AlertCircle, FolderKanban, ChevronDown } from "lucide-react";
+import { ArrowLeft, Plus, Loader2, AlertCircle, FolderKanban, ChevronDown, MapPin, Zap, Lightbulb } from "lucide-react";
+
+const inputCls =
+  "bg-white/60 border border-white/70 rounded-xl h-11 text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 focus-visible:border-[#8a9df0]/50 transition-all placeholder:text-slate-300";
 
 export default function NewIssuePage() {
   const router = useRouter();
@@ -21,7 +24,6 @@ export default function NewIssuePage() {
   const projectRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
-    issueDate: new Date().toISOString().split("T")[0],
     issue: "",
     location: "",
     impact: "",
@@ -58,6 +60,7 @@ export default function NewIssuePage() {
       setSaving(true);
       await dailyIssueApi.create({
         ...formData,
+        issueDate: new Date().toISOString(),
         projectId: formData.projectId || undefined,
       });
       toast.success("Issue created successfully");
@@ -70,52 +73,176 @@ export default function NewIssuePage() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto">
-          <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-600 hover:text-[#8a9df0] transition-colors group mb-6">
-            <ArrowLeft size={20} /><span>Back</span>
+        <div className="w-full">
+          
+          <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-500 hover:text-[#8a9df0] transition-colors group">
+            <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+            <span className="text-sm">Back to Issues</span>
           </button>
-          <div className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
+
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
             <div className="flex items-center gap-4 mb-8">
-              <div className="p-3 bg-gradient-to-br from-red-100 to-orange-100 rounded-2xl text-red-500"><AlertCircle size={28} /></div>
-              <div><h2 className="text-2xl font-bold text-slate-800">New Issue</h2><p className="text-sm text-slate-500">Report a new daily issue.</p></div>
+              <div className="p-3 bg-gradient-to-br from-red-100 to-orange-100 rounded-2xl text-red-500 shadow-sm">
+                <AlertCircle size={24} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">New Issue</h2>
+                <p className="text-sm text-slate-400">Report a new daily issue</p>
+              </div>
             </div>
+
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700 ml-1">Date *</label>
-                  <Input type="date" value={formData.issueDate} onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })} className="bg-white/50 border-border rounded-xl h-12" required disabled={saving} />
-                </div>
-                <div className="space-y-2" ref={projectRef}>
-                  <label className="text-sm font-medium text-slate-700 ml-1">Project</label>
-                  <div className="relative">
-                    <button type="button" onClick={() => setShowProjectDropdown(!showProjectDropdown)} disabled={saving} className="w-full h-12 bg-white/50 border border-border rounded-xl px-4 flex items-center justify-between text-foreground text-sm">
-                      <span className={!formData.projectId ? "text-muted-foreground" : ""}>{selectedProjectName}</span>
-                      <ChevronDown size={16} className={`text-primary transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
-                    </button>
-                    {showProjectDropdown && (
-                      <div className="absolute z-20 mt-1 w-full bg-card rounded-2xl border border-border shadow-xl max-h-48 overflow-y-auto">
-                        <button type="button" onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }} className="w-full text-left px-4 py-3 text-sm hover:bg-primary/10 border-b border-border"><div className="flex items-center gap-2"><FolderKanban size={14} /><span>No project</span></div></button>
-                        {projects.map((p) => (
-                          <button key={p.id} type="button" onClick={() => { setFormData({ ...formData, projectId: p.id }); setShowProjectDropdown(false); }} className="w-full text-left px-4 py-3 text-sm hover:bg-primary/10 border-b border-border last:border-0"><div className="flex items-center gap-2"><FolderKanban size={14} /><span>{p.name}</span></div></button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              {/* Project */}
+              <div className="space-y-1.5" ref={projectRef}>
+                <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
+                  <FolderKanban size={12} className="text-blue-400" />
+                  Project
+                </label>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowProjectDropdown(!showProjectDropdown)}
+                    disabled={saving}
+                    className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all"
+                  >
+                    <span className={!formData.projectId ? "text-slate-400" : ""}>
+                      {selectedProjectName}
+                    </span>
+                    <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
+                  </button>
+                  {showProjectDropdown && (
+                    <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }}
+                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100"
+                      >
+                        No project
+                      </button>
+                      {projects.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => { setFormData({ ...formData, projectId: p.id }); setShowProjectDropdown(false); }}
+                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100 last:border-0"
+                        >
+                          {p.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
-              <div className="space-y-2"><label className="text-sm font-medium text-slate-700 ml-1">Issue *</label><Textarea value={formData.issue} onChange={(e) => setFormData({ ...formData, issue: e.target.value })} placeholder="Describe the issue..." className="bg-white/50 border-border rounded-xl min-h-[80px] resize-none" required disabled={saving} /></div>
-              <div className="space-y-2"><label className="text-sm font-medium text-slate-700 ml-1">Location</label><Input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="e.g., src/auth/login.ts:42" className="bg-white/50 border-border rounded-xl h-12" disabled={saving} /></div>
-              <div className="space-y-2"><label className="text-sm font-medium text-slate-700 ml-1">Impact *</label><Textarea value={formData.impact} onChange={(e) => setFormData({ ...formData, impact: e.target.value })} placeholder="What is the impact of this issue?" className="bg-white/50 border-border rounded-xl min-h-[80px] resize-none" required disabled={saving} /></div>
-              <div className="space-y-2"><label className="text-sm font-medium text-slate-700 ml-1">Solution *</label><Textarea value={formData.solution} onChange={(e) => setFormData({ ...formData, solution: e.target.value })} placeholder="How was it resolved?" className="bg-white/50 border-border rounded-xl min-h-[80px] resize-none" required disabled={saving} /></div>
-              <div className="flex gap-2">
-                <label className="text-sm font-medium text-slate-700 ml-1">Status:</label>
-                {(["OPEN", "RESOLVED", "BLOCKED"] as const).map((s) => (
-                  <Badge key={s} onClick={() => setFormData({ ...formData, status: s })} className={`cursor-pointer border-0 ${formData.status === s ? (s === "OPEN" ? "bg-red-100 text-red-700" : s === "RESOLVED" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700") : "bg-muted text-muted-foreground"}`}>{s}</Badge>
-                ))}
+
+              {/* Issue */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
+                  <AlertCircle size={12} className="text-red-400" />
+                  Issue Description <span className="text-red-400">*</span>
+                </label>
+                <Textarea
+                  value={formData.issue}
+                  onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
+                  placeholder="Describe the issue..."
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  required
+                  disabled={saving}
+                />
               </div>
+
+              {/* Location */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
+                  <MapPin size={12} className="text-amber-400" />
+                  Location
+                </label>
+                <Input
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  placeholder="e.g., src/auth/login.ts:42"
+                  className={inputCls}
+                  disabled={saving}
+                />
+              </div>
+
+              {/* Impact */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
+                  <Zap size={12} className="text-orange-400" />
+                  Impact <span className="text-red-400">*</span>
+                </label>
+                <Textarea
+                  value={formData.impact}
+                  onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
+                  placeholder="What is the impact of this issue?"
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  required
+                  disabled={saving}
+                />
+              </div>
+
+              {/* Solution */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
+                  <Lightbulb size={12} className="text-green-400" />
+                  Solution <span className="text-red-400">*</span>
+                </label>
+                <Textarea
+                  value={formData.solution}
+                  onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
+                  placeholder="How was it resolved?"
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  required
+                  disabled={saving}
+                />
+              </div>
+
+              {/* Status */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-500 ml-0.5">Status</label>
+                <div className="flex gap-2 flex-wrap">
+                  {(["OPEN", "RESOLVED", "BLOCKED"] as const).map((s) => {
+                    const config = {
+                      OPEN: "bg-red-100 text-red-700 border-red-200",
+                      RESOLVED: "bg-green-100 text-green-700 border-green-200",
+                      BLOCKED: "bg-yellow-100 text-yellow-700 border-yellow-200",
+                    };
+                    return (
+                      <Badge
+                        key={s}
+                        onClick={() => setFormData({ ...formData, status: s })}
+                        className={`cursor-pointer border px-3 py-1.5 text-xs font-medium transition-all ${
+                          formData.status === s
+                            ? `${config[s]} ring-2 ring-offset-1`
+                            : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        {s}
+                      </Badge>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Buttons */}
               <div className="pt-4 flex gap-3 justify-end">
-                <Button type="button" variant="ghost" onClick={() => router.back()} className="rounded-xl" disabled={saving}>Cancel</Button>
-                <Button type="submit" disabled={saving} className="gradient-button text-primary-foreground rounded-xl px-8">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Issue"}</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => router.back()}
+                  className="rounded-xl h-10 text-sm"
+                  disabled={saving}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={saving}
+                  className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] text-white rounded-xl h-10 text-sm gap-2 shadow-md hover:opacity-90"
+                >
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  Create Issue
+                </Button>
               </div>
             </form>
           </div>

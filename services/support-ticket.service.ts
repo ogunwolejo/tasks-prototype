@@ -15,18 +15,18 @@ export const supportTicketApi = {
     return response.data;
   },
 
-  getAll: async (params: any = {}): Promise<PaginatedTicketsResponse> => {
+  getAll: async (params?: any): Promise<PaginatedTicketsResponse> => {
     const response = await api.get("/support-tickets", { params });
-    return response.data;
-  },
-
-  getMy: async (): Promise<SupportTicket[]> => {
-    const response = await api.get("/support-tickets/my");
     return response.data;
   },
 
   getById: async (id: string): Promise<SupportTicket> => {
     const response = await api.get(`/support-tickets/${id}`);
+    return response.data;
+  },
+
+  getMy: async (): Promise<SupportTicket[]> => {
+    const response = await api.get("/support-tickets/my");
     return response.data;
   },
 

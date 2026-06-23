@@ -9,7 +9,7 @@ export interface User {
   lastName: string;
   profileImage?: string | null;
   phoneNumber?: string | null;
-  country?: string | null;
+  dateOfBirth?: string | null;
   instagram?: string | null;
   telegram?: string | null;
   linkedin?: string | null;
@@ -95,7 +95,7 @@ export interface UpdateProfileDto {
   firstName: string;
   lastName: string;
   phoneNumber?: string;
-  country?: string;
+  dateOfBirth?: string;
   instagram?: string;
   telegram?: string;
   linkedin?: string;

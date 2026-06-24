@@ -71,7 +71,16 @@ export const authApi = {
   updateUser: async (userId: string, data: UpdateUserByOwnerDto): Promise<any> => {
   const response = await api.patch(`/auth/users/${userId}`, data);
   return response.data;
-}
+},
+ getSessions: async (): Promise<any[]> => {
+  const response = await api.get("/auth/sessions");
+  return response.data;
+},
+
+revokeSession: async (sessionId: string): Promise<{ message: string }> => {
+  const response = await api.delete(`/auth/sessions/${sessionId}`);
+  return response.data;
+},
 };
 
 export const userApi = {
@@ -81,8 +90,8 @@ export const userApi = {
   },
 
   updateProfile: async (data: UpdateProfileDto): Promise<{ message: string; user: User }> => {
-    const response = await api.patch("/users/profile", data);
-    return response.data;
+  const response = await api.patch("/users/profile", data);
+  return response.data;
   },
 
   updateProfileImage: async (data: UpdateProfileImageDto): Promise<UpdateProfileImageResponse> => {

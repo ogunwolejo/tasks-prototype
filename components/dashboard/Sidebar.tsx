@@ -6,14 +6,13 @@ import {
   Users,
   CheckSquare,
   Bug,
-  FileText,
-  MessageSquare,
-  Settings,
+  Ticket,
   X,
   PanelLeftClose,
   PanelLeftOpen,
   Tag,
   User,
+  Settings,
 } from "lucide-react";
 import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
@@ -78,7 +77,9 @@ export function Sidebar({
       try {
         const { supportTicketApi } = await import("@/services/support-ticket.service");
         const tickets = await supportTicketApi.getMy();
-        const pending = tickets.filter((t: any) => t.status === "PENDING" || t.status === "ASSIGNED").length;
+        const pending = Array.isArray(tickets) 
+          ? tickets.filter((t: any) => t.status === "PENDING" || t.status === "ASSIGNED").length 
+          : 0;
         setTicketBadge(pending);
       } catch {}
     };
@@ -87,23 +88,29 @@ export function Sidebar({
 
   const navItems = [
     { icon: <LayoutDashboard size={20} />, label: "Dashboard", tab: "Dashboard" },
+    
     { icon: <FolderKanban size={20} />, label: "Projects", tab: "Projects" },
-    ...(isOwner ? [{ icon: <Users size={20} />, label: "Employees", tab: "Employees" }] : []),
-    { icon: <Users size={20} />, label: "Team", tab: "Team" },
-    { icon: <User size={20} />, label: "Profile", tab: "Profile" },
-    ...(isOwner ? [{ icon: <Tag size={20} />, label: "Technical Roles", tab: "Technical Roles" }] : []),
+    
     {
       icon: <CheckSquare size={20} />,
       label: "Tasks",
       tab: "Tasks",
       subItems: [
         { label: "All Tasks", tab: "Tasks - All" },
-        { label: "Daily Tasks", tab: "Tasks - Daily" },
+        { label: "Create New Task", tab: "Tasks - New" },
       ],
     },
+    
     { icon: <Bug size={20} />, label: "Issues & Bugs", tab: "Issues & Bugs" },
-    { icon: <FileText size={20} />, label: "Reports", tab: "Reports" },
-    { icon: <MessageSquare size={20} />, label: "Tickets", tab: "Tickets", badge: ticketBadge },
+    
+    { icon: <Ticket size={20} />, label: "Tickets", tab: "Tickets", badge: ticketBadge },
+    
+    { icon: <Users size={20} />, label: "Diagonally Team", tab: "Team" },
+    
+    ...(isOwner ? [
+      { icon: <Users size={20} />, label: "Employees", tab: "Employees" },
+      { icon: <Tag size={20} />, label: "Technical Roles", tab: "Technical Roles" },
+    ] : []),
   ];
 
   return (
@@ -124,39 +131,65 @@ export function Sidebar({
         aria-label="Main navigation"
       >
         <div className={`flex flex-col h-full transition-all duration-300 ${isCollapsed ? "lg:px-2 lg:py-4 p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"}`}>
+          
+          {/* Logo Section */}
           <div className={`flex items-center transition-all duration-300 ${isCollapsed ? "lg:justify-center lg:mb-6 lg:flex-col justify-between mb-8" : "justify-between mb-8 lg:mb-10"}`}>
             <div className={`flex items-center gap-3 px-2 transition-all duration-300 ${isCollapsed ? "lg:px-0 lg:flex-col lg:gap-1" : ""}`}>
-              <div className={`rounded-xl bg-gradient-to-tr from-[#8a9df0] to-[#E3D7FF] flex items-center justify-center shadow-lg text-white font-bold transition-all hover:scale-105 ${isCollapsed ? "lg:w-10 lg:h-10 lg:text-lg w-10 h-10 text-xl" : "w-10 h-10 lg:w-11 lg:h-11 text-xl"}`}>DT</div>
-              <span className={`font-semibold text-slate-800 tracking-tight transition-all duration-300 ${isCollapsed ? "lg:hidden text-xl lg:text-2xl" : "text-xl lg:text-2xl"}`}>DiagonallyTask</span>
+              <div className={`rounded-xl bg-gradient-to-tr from-[#8a9df0] to-[#E3D7FF] flex items-center justify-center shadow-lg text-white font-bold transition-all hover:scale-105 ${isCollapsed ? "lg:w-10 lg:h-10 lg:text-lg w-10 h-10 text-xl" : "w-10 h-10 lg:w-11 lg:h-11 text-xl"}`}>
+                DT
+              </div>
+              <span className={`font-semibold text-slate-800 tracking-tight transition-all duration-300 ${isCollapsed ? "lg:hidden text-xl lg:text-2xl" : "text-xl lg:text-2xl"}`}>
+                DiagonallyTask
+              </span>
             </div>
-            <Button variant="ghost" size="icon" className="lg:hidden text-slate-600 hover:text-slate-800 hover:bg-white/50 rounded-xl transition-all" onClick={onClose} aria-label="Close menu"><X size={22} /></Button>
+            <Button variant="ghost" size="icon" className="lg:hidden text-slate-600 hover:text-slate-800 hover:bg-white/50 rounded-xl transition-all" onClick={onClose} aria-label="Close menu">
+              <X size={22} />
+            </Button>
           </div>
 
+          {/* Collapse Button */}
           <div className={`hidden lg:flex items-center justify-center transition-all duration-300 ${isCollapsed ? "mb-4" : "mb-6"}`}>
-            <Button variant="ghost" size="sm" onClick={handleToggleCollapse} className={`group relative transition-all duration-300 ${isCollapsed ? "w-12 h-12 p-0 rounded-xl hover:bg-white/40 hover:shadow-md" : "w-full h-10 rounded-xl hover:bg-white/40 hover:shadow-sm justify-start px-4 gap-3"}`} title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            <Button variant="ghost" size="sm" onClick={handleToggleCollapse} 
+              className={`group relative transition-all duration-300 ${isCollapsed ? "w-12 h-12 p-0 rounded-xl hover:bg-white/40 hover:shadow-md" : "w-full h-10 rounded-xl hover:bg-white/40 hover:shadow-sm justify-start px-4 gap-3"}`} 
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
               <div className={`flex items-center gap-3 transition-all ${isCollapsed ? "text-slate-500 group-hover:text-[#8a9df0] group-hover:scale-110" : "text-slate-600 group-hover:text-[#8a9df0]"}`}>
                 {isCollapsed ? <PanelLeftOpen size={20} strokeWidth={2} /> : <><PanelLeftClose size={20} strokeWidth={2} /><span className="text-sm font-medium">Collapse Menu</span></>}
               </div>
             </Button>
           </div>
 
+          {/* Navigation Items */}
           <nav className={`flex-1 overflow-y-auto custom-scrollbar transition-all duration-300 ${isCollapsed ? "lg:space-y-2 space-y-1.5" : "space-y-1.5"} ${isCollapsed ? "lg:pr-0 pr-1" : "pr-1"} ${isAnimating ? "pointer-events-none" : ""}`}>
             {navItems.map((item, index) => (
-              <NavItem key={item.tab} icon={item.icon} label={item.label}
+              <NavItem 
+                key={item.tab} 
+                icon={item.icon} 
+                label={item.label}
                 active={item.subItems ? activeTab.startsWith(item.tab) : activeTab === item.tab}
                 onClick={() => { setActiveTab(item.tab); onClose?.(); }}
-                badge={item.badge} collapsed={isCollapsed && !isAnimating} isDrawerMode={isDrawerMode}
-                subItems={item.subItems?.map((sub) => ({ label: sub.label, active: activeTab === sub.tab, onClick: () => { setActiveTab(sub.tab); onClose?.(); } }))}
+                badge={item.badge} 
+                collapsed={isCollapsed && !isAnimating} 
+                isDrawerMode={isDrawerMode}
+                subItems={item.subItems?.map((sub) => ({ 
+                  label: sub.label, 
+                  active: activeTab === sub.tab, 
+                  onClick: () => { setActiveTab(sub.tab); onClose?.(); } 
+                }))}
                 onTooltipChange={(isOpen) => handleTooltipChange(index, isOpen)}
                 forceCloseTooltip={openTooltipIndex !== null && openTooltipIndex !== index}
               />
             ))}
           </nav>
 
+          {/* Sessions at bottom */}
           <div className={`pt-4 border-t border-white/30 transition-all duration-300 ${isCollapsed ? "lg:mt-2" : "mt-4"} ${isAnimating ? "pointer-events-none" : ""}`}>
-            <NavItem icon={<Settings size={20} />} label="Settings" active={activeTab === "Settings"}
-              onClick={() => { setActiveTab("Settings"); onClose?.(); }}
-              collapsed={isCollapsed && !isAnimating} isDrawerMode={isDrawerMode}
+            <NavItem 
+              icon={<Settings size={20} />} 
+              label="Sessions" 
+              active={activeTab === "Sessions"}
+              onClick={() => { setActiveTab("Sessions"); onClose?.(); }}
+              collapsed={isCollapsed && !isAnimating} 
+              isDrawerMode={isDrawerMode}
               onTooltipChange={(isOpen) => handleTooltipChange(999, isOpen)}
               forceCloseTooltip={openTooltipIndex !== null && openTooltipIndex !== 999}
             />

@@ -38,10 +38,22 @@ export const projectApi = {
     return response.data;
   },
 
-  update: async (id: string, data: UpdateProjectDto): Promise<Project> => {
-    const response = await api.patch(`/projects/${id}`, data);
-    return response.data;
-  },
+  update: async (id: string, data: UpdateProjectDto, documents?: File[]): Promise<Project> => {
+  const formData = new FormData();
+  if (data.name) formData.append("name", data.name);
+  if (data.description !== undefined) formData.append("description", data.description);
+  if (data.status) formData.append("status", data.status);
+  if (data.repositories) {
+    data.repositories.forEach((repo, i) => formData.append(`repositories[${i}]`, repo));
+  }
+  if (documents && documents.length > 0) {
+    documents.forEach((file) => formData.append("documents", file));
+  }
+  const response = await api.patch(`/projects/${id}`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return response.data;
+},
 
   updateImage: async (id: string, data: UpdateProjectImageDto): Promise<UpdateProjectImageResponse> => {
     const response = await api.patch(`/projects/${id}/image`, data);

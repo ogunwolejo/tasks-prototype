@@ -35,7 +35,6 @@ export interface DailyTask {
 
 export interface CreateDailyTaskDto {
   taskDate: string;
-  taskNumber: number;
   title: string;
   description: string;
   filesChanged: string[];
@@ -51,7 +50,6 @@ export interface CreateDailyTaskDto {
 
 export interface UpdateDailyTaskDto {
   taskDate?: string;
-  taskNumber?: number;
   title?: string;
   description?: string;
   filesChanged?: string[];

@@ -92,15 +92,15 @@ export interface ChangePasswordDto {
 }
 
 export interface UpdateProfileDto {
-  firstName: string;
-  lastName: string;
-  phoneNumber?: string;
-  dateOfBirth?: string;
-  instagram?: string;
-  telegram?: string;
-  linkedin?: string;
-  github?: string;
-  portfolio?: string;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string | null;
+  dateOfBirth?: string | null;
+  instagram?: string | null;
+  telegram?: string | null;
+  linkedin?: string | null;
+  github?: string | null;
+  portfolio?: string | null;
 }
 
 export interface UpdateProfileImageDto {

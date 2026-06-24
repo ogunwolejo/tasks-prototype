@@ -20,32 +20,26 @@ function getInitialCollapsedState(): boolean {
 const tabRoutes: Record<string, string> = {
   Dashboard: "/dashboard",
   Projects: "/dashboard/projects",
-  Employees: "/dashboard/employees",
-  Team : "/dashboard/team",
-  Profile: "/dashboard/profile",
-  "Technical Roles": "/dashboard/roles",
-  Tasks: "/dashboard/daily-tasks",
   "Tasks - All": "/dashboard/daily-tasks",
-  "Tasks - Daily": "/dashboard/daily-tasks",
+  "Tasks - New": "/dashboard/daily-tasks/new",
   "Issues & Bugs": "/dashboard/issues",
-  Search: "/dashboard/search",
   Tickets: "/dashboard/tickets",
-  Messages: "/dashboard/messages",
-  Settings: "/dashboard/settings",
+  Team: "/dashboard/team",
+  Employees: "/dashboard/employees",
+  "Technical Roles": "/dashboard/roles",
+  Sessions: "/dashboard/sessions",
 };
 
 function getActiveTabFromPath(pathname: string): string {
   if (pathname.startsWith("/dashboard/projects")) return "Projects";
   if (pathname.startsWith("/dashboard/employees")) return "Employees";
   if (pathname.startsWith("/dashboard/team")) return "Team";
-  if (pathname.startsWith("/dashboard/profile")) return "Profile";
   if (pathname.startsWith("/dashboard/roles")) return "Technical Roles";
-  if (pathname.startsWith("/dashboard/daily-tasks")) return "Tasks - Daily";
+  if (pathname.startsWith("/dashboard/daily-tasks/new")) return "Tasks - New";
+  if (pathname.startsWith("/dashboard/daily-tasks")) return "Tasks - All";
   if (pathname.startsWith("/dashboard/issues")) return "Issues & Bugs";
-  if (pathname.startsWith("/dashboard/search")) return "Search";
   if (pathname.startsWith("/dashboard/tickets")) return "Tickets";
-  if (pathname.startsWith("/dashboard/messages")) return "Messages";
-  if (pathname.startsWith("/dashboard/settings")) return "Settings";
+  if (pathname.startsWith("/dashboard/sessions")) return "Sessions";
   return "Dashboard";
 }
 

@@ -437,19 +437,33 @@ export default function ProfilePage() {
   useEffect(() => { fetchProfile(); }, []);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.firstName.trim() || !formData.lastName.trim())
-      return toast.error("Name fields required");
-    try {
-      setSaving(true);
-      const result = await userApi.updateProfile({
-        ...formData,
-      });
-      setProfile(result.user); setUser(result.user);
-      toast.success("Profile updated");
-    } catch (error: any) { toast.error(error.response?.data?.message || "Failed"); }
-    finally { setSaving(false); }
-  };
+  e.preventDefault();
+  
+  const payload: any = {};
+  
+  if (formData.firstName.trim()) payload.firstName = formData.firstName.trim();
+  if (formData.lastName.trim()) payload.lastName = formData.lastName.trim();
+  
+  payload.dateOfBirth = formData.dateOfBirth || null;
+  payload.phoneNumber = formData.phoneNumber || null;
+  payload.instagram = formData.instagram || null;
+  payload.telegram = formData.telegram || null;
+  payload.linkedin = formData.linkedin || null;
+  payload.github = formData.github || null;
+  payload.portfolio = formData.portfolio || null;
+
+  try {
+    setSaving(true);
+    const result = await userApi.updateProfile(payload);
+    setProfile(result.user); 
+    setUser(result.user);
+    toast.success("Profile updated");
+  } catch (error: any) { 
+    toast.error(error.response?.data?.message || "Failed to update profile"); 
+  } finally { 
+    setSaving(false); 
+  }
+};
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file) return;
@@ -608,19 +622,19 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {/* ── Personal Info ───────────────────────────────────────── */}
+              {/* ── Personal Info ──*/}
               <Section icon={<UserIcon size={15} />} title="Personal Information">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="First Name" required>
-                    <Input {...field("firstName")} placeholder="John" />
-                  </Field>
-                  <Field label="Last Name" required>
-                    <Input {...field("lastName")} placeholder="Doe" />
-                  </Field>
-                </div>
-              </Section>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Field label="First Name">
+                       <Input {...field("firstName")} placeholder="John" />
+                     </Field>
+                       <Field label="Last Name">
+                       <Input {...field("lastName")} placeholder="Doe" />
+                      </Field>
+                       </div>
+                     </Section>
 
-              {/* ── Contact ─────────────────────────────────────────────── */}
+              {/* ── Contact ────*/}
               <Section icon={<Phone size={15} />} title="Contact">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Date of Birth" icon={<Calendar size={11} className="text-purple-400" />}>

@@ -1,0 +1,233 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { authApi } from "@/services/auth.service";
+import { useUserStore } from "@/stores/useUserStore";
+import { getImageUrl } from "@/lib/helpers";
+import { toast } from "sonner";
+import {
+  Loader2, Monitor, Smartphone, Globe, Shield, Clock, Trash2, LogOut,
+  User, Settings, ArrowRight, Laptop, Tablet, Server,
+} from "lucide-react";
+
+export default function SessionsPage() {
+  const router = useRouter();
+  const { user } = useUserStore();
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [revoking, setRevoking] = useState<string | null>(null);
+
+  useEffect(() => { fetchSessions(); }, []);
+
+  const fetchSessions = async () => {
+    try {
+      setLoading(true);
+      const data = await authApi.getSessions();
+      setSessions(data);
+    } catch {
+      toast.error("Failed to load sessions");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRevoke = async (sessionId: string) => {
+    if (!confirm("Are you sure you want to revoke this session? The device will be logged out.")) return;
+    try {
+      setRevoking(sessionId);
+      await authApi.revokeSession(sessionId);
+      toast.success("Session revoked successfully");
+      fetchSessions();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Failed to revoke session");
+    } finally {
+      setRevoking(null);
+    }
+  };
+
+  const getDeviceIcon = (device: string) => {
+    const d = device.toLowerCase();
+    if (d.includes('windows') || d.includes('mac') || d.includes('linux')) return <Monitor size={18} className="text-[#8a9df0]" />;
+    if (d.includes('android')) return <Smartphone size={18} className="text-[#F995E1]" />;
+    if (d.includes('iphone') || d.includes('ipad')) return <Tablet size={18} className="text-[#c73e8d]" />;
+    if (d.includes('chrome') || d.includes('firefox') || d.includes('safari')) return <Globe size={18} className="text-emerald-500" />;
+    return <Laptop size={18} className="text-slate-500" />;
+  };
+
+  const getDeviceBg = (device: string) => {
+    const d = device.toLowerCase();
+    if (d.includes('windows') || d.includes('mac') || d.includes('linux')) return "bg-[#8a9df0]/10";
+    if (d.includes('android')) return "bg-[#F995E1]/10";
+    if (d.includes('iphone') || d.includes('ipad')) return "bg-[#c73e8d]/10";
+    if (d.includes('chrome') || d.includes('firefox') || d.includes('safari')) return "bg-emerald-50";
+    return "bg-slate-100";
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto">
+        <div className="w-full space-y-8">
+          
+          {/* Header */}
+          <div>
+            <h2 className="text-2xl font-bold text-slate-800">Settings</h2>
+            <p className="text-sm text-slate-400 mt-1">Manage your account settings and active sessions.</p>
+          </div>
+
+          {/* Quick Access Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Sessions Card */}
+            <div className="bg-gradient-to-br from-[#8a9df0]/5 to-[#E3D7FF]/10 rounded-2xl p-6 border border-white/60 hover:shadow-lg transition-all cursor-default">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2.5 bg-[#8a9df0]/10 rounded-xl">
+                  <Monitor size={22} className="text-[#8a9df0]" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800">Active Sessions</h3>
+                  <p className="text-xs text-slate-400">{sessions.length} device(s) connected</p>
+                </div>
+              </div>
+              <p className="text-sm text-slate-500">Manage your active sessions across all devices.</p>
+            </div>
+
+            {/* Profile Card - Clickable */}
+            <button 
+              onClick={() => router.push("/dashboard/profile")}
+              className="bg-gradient-to-br from-[#F995E1]/5 to-[#c73e8d]/10 rounded-2xl p-6 border border-white/60 hover:shadow-lg hover:border-[#F995E1]/30 transition-all text-left group"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-[#F995E1]/10 rounded-xl">
+                    <User size={22} className="text-[#F995E1]" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800">My Profile</h3>
+                    <p className="text-xs text-slate-400">View and edit your profile</p>
+                  </div>
+                </div>
+                <ArrowRight size={18} className="text-slate-300 group-hover:text-[#F995E1] group-hover:translate-x-1 transition-all" />
+              </div>
+            </button>
+          </div>
+
+          {/* Sessions Table */}
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/30 rounded-xl text-[#8a9df0]">
+                <Shield size={18} />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-800">Active Sessions</h3>
+                <p className="text-xs text-slate-400">These are the devices currently logged into your account.</p>
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
+              </div>
+            ) : sessions.length === 0 ? (
+              <div className="text-center py-12">
+                <Monitor size={40} className="text-slate-300 mx-auto mb-3" />
+                <p className="text-sm text-slate-500">No active sessions found</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-slate-100">
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Device</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider hidden sm:table-cell">IP Address</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:table-cell">Signed In</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:table-cell">Expires</th>
+                      <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sessions.map((session) => (
+                      <tr key={session.id} className="border-b border-slate-50 hover:bg-white/30 transition-colors">
+                        <td className="py-4 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-9 h-9 rounded-xl ${getDeviceBg(session.device)} flex items-center justify-center shrink-0`}>
+                              {getDeviceIcon(session.device)}
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                {session.device}
+                                {session.isCurrent && (
+                                  <Badge className="bg-green-100 text-green-700 border-0 text-[10px] px-1.5 py-0">Current</Badge>
+                                )}
+                              </p>
+                              <p className="text-xs text-slate-400 sm:hidden">{session.ip}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-4 px-4 hidden sm:table-cell">
+                          <code className="text-sm text-slate-500 bg-slate-50 px-2 py-1 rounded-lg">{session.ip}</code>
+                        </td>
+                        <td className="py-4 px-4 hidden md:table-cell">
+                          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                            <Clock size={12} />
+                            {new Date(session.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                            <span className="text-slate-400">
+                              {new Date(session.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-4 px-4 hidden md:table-cell">
+                          <span className="text-xs text-slate-400">
+                            {new Date(session.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-right">
+                          {session.isCurrent ? (
+                            <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs">This device</Badge>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleRevoke(session.id)}
+                              disabled={revoking === session.id}
+                              className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-xl h-8 text-xs gap-1"
+                            >
+                              {revoking === session.id ? (
+                                <Loader2 size={12} className="animate-spin" />
+                              ) : (
+                                <Trash2 size={12} />
+                              )}
+                              Revoke
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Info */}
+          <div className="bg-amber-50/50 border border-amber-200 rounded-2xl p-5">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-amber-100 rounded-xl shrink-0">
+                <Shield size={18} className="text-amber-600" />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-amber-800">Session Management</h4>
+                <p className="text-xs text-amber-600 mt-1">
+                  You are currently logged in on {sessions.length} device(s). 
+                  Revoking a session will immediately log out that device. 
+                  Your current session cannot be revoked.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

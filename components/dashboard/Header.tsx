@@ -65,10 +65,14 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
   const initials = user ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}` : "U";
 
   const [notifications] = useState([
-    { id: 1, title: "New task assigned", description: "Design Dashboard UI", time: "5 min ago", unread: true },
-    { id: 2, title: "Bug reported", description: "Login page issue", time: "1 hour ago", unread: true },
-    { id: 3, title: "Project completed", description: "Mobile App v2.0", time: "2 hours ago", unread: false },
-  ]);
+  { 
+    id: 1, 
+    title: "Notification System", 
+    description: "The notification feature is currently under development and will be available soon. Stay tuned!", 
+    time: "", 
+    unread: true 
+  },
+]);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 

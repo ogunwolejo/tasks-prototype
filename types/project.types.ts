@@ -30,6 +30,7 @@ export interface UpdateProjectDto {
   name?: string;
   description?: string;
   status?: ProjectStatus;
+  repositories?: string[];
 }
 
 export interface UpdateProjectImageDto {

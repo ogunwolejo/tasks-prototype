@@ -76,8 +76,8 @@ export default function TeamPage() {
     const projectCount = getMemberProjectCount(selected.id);
     
     return (
-      <div className="flex flex-col h-full">
-        <div className="flex-1 overflow-y-auto">
+      <div className="flex flex-col h-full w-full overflow-hidden">
+        <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
           <div className="w-full space-y-6">
             
             <button onClick={() => setSelected(null)} className="flex items-center gap-2 text-slate-500 hover:text-[#F995E1] transition-colors group">
@@ -85,11 +85,11 @@ export default function TeamPage() {
               <span className="text-sm">Back to Team</span>
             </button>
 
-            <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-10 shadow-xl overflow-hidden relative">
+            <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-10 shadow-xl overflow-hidden relative w-full">
               <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#F995E1]/10 to-transparent rounded-full -translate-y-1/2 translate-x-1/4" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-[#8a9df0]/10 to-transparent rounded-full translate-y-1/2 -translate-x-1/4" />
               
-              <div className="relative flex flex-col md:flex-row items-center md:items-start gap-8">
+              <div className="relative flex flex-col md:flex-row items-center md:items-start gap-8 w-full">
                 <div className="relative shrink-0">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl border-4 border-white shadow-2xl overflow-hidden bg-gradient-to-br from-[#F995E1]/30 via-[#c73e8d]/30 to-[#8a9df0]/30">
                     {selected.profileImage ? (
@@ -105,7 +105,7 @@ export default function TeamPage() {
                   </div>
                 </div>
 
-                <div className="flex-1 text-center md:text-left">
+                <div className="flex-1 text-center md:text-left w-full">
                   <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">
                     {selected.firstName} {selected.lastName}
                   </h2>
@@ -169,17 +169,16 @@ export default function TeamPage() {
               </div>
             </div>
 
-            {/* Stats Cards - فقط ۲ تا */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
               <button onClick={() => handleShowProjects(selected)}
-                className="bg-gradient-to-br from-[#F995E1]/10 to-[#c73e8d]/5 rounded-2xl p-5 border border-[#F995E1]/20 text-center hover:shadow-lg hover:border-[#F995E1]/40 transition-all cursor-pointer group">
+                className="bg-gradient-to-br from-[#F995E1]/10 to-[#c73e8d]/5 rounded-2xl p-5 border border-[#F995E1]/20 text-center hover:shadow-lg hover:border-[#F995E1]/40 transition-all cursor-pointer group w-full">
                 <FolderKanban size={22} className="text-[#F995E1] mx-auto mb-2 group-hover:scale-110 transition-transform" />
                 <p className="text-2xl font-bold text-[#c73e8d]">{projectCount}</p>
                 <p className="text-xs text-slate-500 mt-1">Assigned Projects</p>
               </button>
               
               <button onClick={() => handleShowRoles(selected)}
-                className="bg-gradient-to-br from-emerald-400/10 to-green-500/5 rounded-2xl p-5 border border-emerald-400/20 text-center hover:shadow-lg hover:border-emerald-400/40 transition-all cursor-pointer group">
+                className="bg-gradient-to-br from-emerald-400/10 to-green-500/5 rounded-2xl p-5 border border-emerald-400/20 text-center hover:shadow-lg hover:border-emerald-400/40 transition-all cursor-pointer group w-full">
                 <Tag size={22} className="text-emerald-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                 <p className="text-2xl font-bold text-emerald-600">{selected.technicalRoles?.length || 0}</p>
                 <p className="text-xs text-slate-500 mt-1">Technical Roles</p>
@@ -191,36 +190,35 @@ export default function TeamPage() {
     );
   }
 
-  // ===== Team Grid View =====
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full space-y-8">
           
-          <div className="text-center">
+          <div className="text-center w-full">
             <h2 className="text-3xl font-bold text-slate-800">Diagonally Team</h2>
             <p className="text-slate-400 mt-2">Meet the amazing people behind our platform.</p>
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-20">
+            <div className="flex justify-center py-20 w-full">
               <Loader2 className="h-10 w-10 animate-spin text-[#F995E1]" />
             </div>
           ) : members.length === 0 ? (
-            <div className="bg-gradient-to-br from-[#F995E1]/5 via-[#E3D7FF]/10 to-[#8a9df0]/5 rounded-3xl p-16 text-center border-2 border-dashed border-[#F995E1]/20">
+            <div className="bg-gradient-to-br from-[#F995E1]/5 via-[#E3D7FF]/10 to-[#8a9df0]/5 rounded-3xl p-16 text-center border-2 border-dashed border-[#F995E1]/20 w-full">
               <Users className="h-16 w-16 text-[#F995E1]/30 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-slate-600">No team members yet</h3>
               <p className="text-slate-400 mt-2">Invite people to join your team.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full">
               {members.map((m) => (
                 <button key={m.id} onClick={() => setSelected(m)}
-                  className="group relative bg-white/50 backdrop-blur-sm rounded-2xl p-6 border-2 border-white/60 hover:border-[#F995E1]/40 hover:shadow-2xl hover:shadow-[#F995E1]/20 hover:-translate-y-1 transition-all duration-300 text-left overflow-hidden">
+                  className="group relative bg-white/50 backdrop-blur-sm rounded-2xl p-6 border-2 border-white/60 hover:border-[#F995E1]/40 hover:shadow-2xl hover:shadow-[#F995E1]/20 hover:-translate-y-1 transition-all duration-300 text-left overflow-hidden w-full">
                   
                   <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F995E1] via-[#c73e8d] to-[#8a9df0] opacity-0 group-hover:opacity-100 transition-opacity rounded-t-2xl" />
 
-                  <div className="flex flex-col items-center text-center">
+                  <div className="flex flex-col items-center text-center w-full">
                     <div className="relative mb-4">
                       <div className="w-20 h-20 rounded-2xl border-3 border-white shadow-xl overflow-hidden bg-gradient-to-br from-[#F995E1]/30 via-[#c73e8d]/30 to-[#8a9df0]/30 group-hover:scale-105 group-hover:shadow-2xl transition-all duration-300">
                         {m.profileImage ? (
@@ -252,7 +250,7 @@ export default function TeamPage() {
 
                     <div className="mt-3">{getRoleBadge(m.role)}</div>
 
-                    <div className="flex items-center gap-2 mt-4">
+                    <div className="flex items-center gap-2 mt-4 flex-wrap justify-center">
                       {m.instagram && <span className="w-8 h-8 rounded-lg bg-[#E4405F]/10 flex items-center justify-center"><Camera size={14} className="text-[#E4405F]" /></span>}
                       {m.telegram && <span className="w-8 h-8 rounded-lg bg-[#26A5E4]/10 flex items-center justify-center"><MessageCircle size={14} className="text-[#26A5E4]" /></span>}
                       {m.linkedin && <span className="w-8 h-8 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center"><Briefcase size={14} className="text-[#0A66C2]" /></span>}
@@ -267,28 +265,27 @@ export default function TeamPage() {
         </div>
       </div>
 
-      {/* Modal */}
       {showModal && selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowModal(null)} />
           <div className="relative bg-white rounded-3xl shadow-2xl border border-white/60 w-full max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
             
             <div className="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F995E1]/20 to-[#c73e8d]/20 flex items-center justify-center text-[#F995E1] font-bold text-sm">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F995E1]/20 to-[#c73e8d]/20 flex items-center justify-center text-[#F995E1] font-bold text-sm shrink-0">
                   {selected.firstName?.[0]}{selected.lastName?.[0]}
                 </div>
-                <div>
-                  <h3 className="font-bold text-slate-800">{selected.firstName} {selected.lastName}</h3>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-800 truncate">{selected.firstName} {selected.lastName}</h3>
                   <p className="text-xs text-slate-400">{showModal === "projects" ? "Assigned Projects" : "Technical Roles"}</p>
                 </div>
               </div>
-              <button onClick={() => setShowModal(null)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
+              <button onClick={() => setShowModal(null)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors shrink-0">
                 <X size={18} className="text-slate-400" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5">
+            <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] p-5">
               {modalData.length === 0 ? (
                 <div className="text-center py-12">
                   {showModal === "projects" ? (
@@ -314,10 +311,10 @@ export default function TeamPage() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-slate-700 group-hover:text-[#c73e8d] transition-colors">{project.name}</p>
+                        <p className="font-semibold text-slate-700 group-hover:text-[#c73e8d] transition-colors truncate">{project.name}</p>
                         <p className="text-xs text-slate-400 truncate">{project.description || "No description"}</p>
                       </div>
-                      <Badge className={`text-xs border-0 ${project.status === "ACTIVE" ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}`}>
+                      <Badge className={`text-xs border-0 shrink-0 ${project.status === "ACTIVE" ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}`}>
                         {project.status}
                       </Badge>
                     </Link>

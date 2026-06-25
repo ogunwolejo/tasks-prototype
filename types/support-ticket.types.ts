@@ -25,14 +25,14 @@ export interface SupportTicket {
     firstName: string;
     lastName: string;
     email: string;
-    profileImage?: string | null; // اینو اضافه کن
+    profileImage?: string | null; 
   };
   assignee?: {
     id: string;
     firstName: string;
     lastName: string;
     email: string;
-    profileImage?: string | null; // اینو اضافه کن
+    profileImage?: string | null; 
   } | null;
   project?: {
     id: string;

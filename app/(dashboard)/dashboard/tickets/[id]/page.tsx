@@ -153,7 +153,7 @@ export default function TicketDetailPage() {
   };
 
   if (loading) return (
-    <div className="flex items-center justify-center h-full">
+    <div className="flex items-center justify-center h-full w-full">
       <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
     </div>
   );
@@ -166,8 +166,8 @@ export default function TicketDetailPage() {
   const PriorityIcon = priority.icon;
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full space-y-6">
           
           <button 
@@ -178,11 +178,10 @@ export default function TicketDetailPage() {
             <span className="text-sm">Back to Tickets</span>
           </button>
 
-          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
             
-            {/* Header Section */}
-            <div className="pb-6 mb-6 border-b border-slate-100">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <div className="pb-6 mb-6 border-b border-slate-100 w-full">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 w-full">
                 <div className="flex items-center gap-3 flex-wrap">
                   <span className="text-xs font-mono font-bold text-[#8a9df0] bg-[#8a9df0]/10 px-3 py-1.5 rounded-xl">
                     #{ticket.ticketNumber}
@@ -197,7 +196,7 @@ export default function TicketDetailPage() {
                 </div>
               </div>
               
-              <h2 className="text-2xl font-bold text-slate-800 mb-3">{ticket.title}</h2>
+              <h2 className="text-2xl font-bold text-slate-800 mb-3 break-words">{ticket.title}</h2>
               
               <div className="flex items-center gap-4 flex-wrap text-sm text-slate-500">
                 <span className="flex items-center gap-1.5">
@@ -217,9 +216,8 @@ export default function TicketDetailPage() {
               </div>
             </div>
 
-            {/* People Section */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <div className="bg-white/40 rounded-2xl p-4 border border-white/50">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 w-full">
+              <div className="bg-white/40 rounded-2xl p-4 border border-white/50 w-full">
                 <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                   <Shield size={12} />Requester
                 </div>
@@ -231,14 +229,14 @@ export default function TicketDetailPage() {
                       <User size={18} className="text-[#8a9df0]" />
                     </div>
                   )}
-                  <div>
-                    <p className="font-medium text-slate-700 text-sm">{ticket.requester?.firstName} {ticket.requester?.lastName}</p>
-                    <p className="text-xs text-slate-400 flex items-center gap-1"><Mail size={10} />{ticket.requester?.email}</p>
+                  <div className="min-w-0">
+                    <p className="font-medium text-slate-700 text-sm truncate">{ticket.requester?.firstName} {ticket.requester?.lastName}</p>
+                    <p className="text-xs text-slate-400 flex items-center gap-1 truncate"><Mail size={10} />{ticket.requester?.email}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white/40 rounded-2xl p-4 border border-white/50">
+              <div className="bg-white/40 rounded-2xl p-4 border border-white/50 w-full">
                 <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                   <User size={12} />Assignee
                 </div>
@@ -251,9 +249,9 @@ export default function TicketDetailPage() {
                         <User size={18} className="text-blue-500" />
                       </div>
                     )}
-                    <div>
-                      <p className="font-medium text-slate-700 text-sm">{ticket.assignee.firstName} {ticket.assignee.lastName}</p>
-                      <p className="text-xs text-slate-400 flex items-center gap-1"><Mail size={10} />{ticket.assignee.email}</p>
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-700 text-sm truncate">{ticket.assignee.firstName} {ticket.assignee.lastName}</p>
+                      <p className="text-xs text-slate-400 flex items-center gap-1 truncate"><Mail size={10} />{ticket.assignee.email}</p>
                     </div>
                   </div>
                 ) : (
@@ -262,19 +260,17 @@ export default function TicketDetailPage() {
               </div>
             </div>
 
-            {/* Description */}
-            <div className="mb-6">
+            <div className="mb-6 w-full">
               <h4 className="text-sm font-semibold text-slate-600 mb-2">Description</h4>
-              <div className="bg-white/40 rounded-2xl p-5 border border-white/50">
-                <p className="text-slate-700 whitespace-pre-wrap leading-relaxed text-sm">
+              <div className="bg-white/40 rounded-2xl p-5 border border-white/50 w-full">
+                <p className="text-slate-700 whitespace-pre-wrap leading-relaxed text-sm break-words">
                   {ticket.description || "No description provided"}
                 </p>
               </div>
             </div>
 
-            {/* Attachments */}
             {ticket.attachments && ticket.attachments.length > 0 && (
-              <div className="mb-6">
+              <div className="mb-6 w-full">
                 <h4 className="text-sm font-semibold text-slate-600 mb-2">Attachments</h4>
                 <div className="flex flex-wrap gap-3">
                   {ticket.attachments.map((att, i) => (
@@ -299,19 +295,17 @@ export default function TicketDetailPage() {
               </div>
             )}
 
-            {/* Resolution */}
             {ticket.resolution && (
-              <div className="mb-6">
+              <div className="mb-6 w-full">
                 <h4 className="text-sm font-semibold text-slate-600 mb-2">Resolution</h4>
-                <div className="bg-green-50/50 rounded-2xl p-5 border border-green-200">
-                  <p className="text-slate-700 whitespace-pre-wrap leading-relaxed text-sm">{ticket.resolution}</p>
+                <div className="bg-green-50/50 rounded-2xl p-5 border border-green-200 w-full">
+                  <p className="text-slate-700 whitespace-pre-wrap leading-relaxed text-sm break-words">{ticket.resolution}</p>
                 </div>
               </div>
             )}
 
-            {/* Actions */}
-            <div className="pt-5 border-t border-slate-100">
-              <div className="flex gap-2 flex-wrap">
+            <div className="pt-5 border-t border-slate-100 w-full">
+              <div className="flex gap-2 flex-wrap w-full">
                 {isOwner && ticket.status === "PENDING" && (
                   <div className="relative" ref={assignRef}>
                     <Button 
@@ -328,7 +322,7 @@ export default function TicketDetailPage() {
                     </Button>
                     
                     {showAssignDropdown && (
-                      <div className="absolute z-30 mt-1 w-72 bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-2xl max-h-64 overflow-y-auto">
+                      <div className="absolute z-30 mt-1 w-72 bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-2xl max-h-64 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         <div className="p-2 border-b border-slate-100">
                           <p className="text-xs text-slate-400 px-2">{ticket.projectId ? "Project Members" : "All Employees"}</p>
                         </div>
@@ -389,14 +383,13 @@ export default function TicketDetailPage() {
               </div>
             </div>
 
-            {/* Notes Section */}
-            <div className="pt-5 border-t border-slate-100 mt-5">
+            <div className="pt-5 border-t border-slate-100 mt-5 w-full">
               <h4 className="text-sm font-semibold text-slate-600 mb-4 flex items-center gap-2">
                 <MessageCircle size={14} className="text-[#8a9df0]" />Notes
                 <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-[10px]">{notes.length}</Badge>
               </h4>
               
-              <div className="space-y-3 max-h-80 overflow-y-auto mb-4 custom-scrollbar">
+              <div className="space-y-3 max-h-80 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] mb-4">
                 {notes.length === 0 ? (
                   <p className="text-sm text-slate-400 text-center py-6">No notes yet. Start the conversation.</p>
                 ) : (
@@ -414,7 +407,7 @@ export default function TicketDetailPage() {
                           ? 'bg-[#8a9df0]/10 rounded-tl-none' 
                           : 'bg-[#F995E1]/10 rounded-tr-none'
                       }`}>
-                        <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
                           <span className="text-xs font-medium text-slate-500">
                             {note.user.firstName} {note.user.lastName}
                             <Badge className={`ml-2 text-[10px] border-0 ${
@@ -427,7 +420,7 @@ export default function TicketDetailPage() {
                             {new Date(note.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <p className="text-slate-700 whitespace-pre-wrap">{note.message}</p>
+                        <p className="text-slate-700 whitespace-pre-wrap break-words">{note.message}</p>
                       </div>
                     </div>
                   ))
@@ -435,7 +428,7 @@ export default function TicketDetailPage() {
               </div>
               
               {(isSupporter || isOwner) && (
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full">
                   <Input
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
@@ -446,7 +439,7 @@ export default function TicketDetailPage() {
                   <Button
                     onClick={handleSendNote}
                     disabled={sendingNote || !newNote.trim()}
-                    className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] text-white rounded-xl h-10 text-sm gap-1.5 shadow-md hover:opacity-90"
+                    className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] text-white rounded-xl h-10 text-sm gap-1.5 shadow-md hover:opacity-90 shrink-0"
                   >
                     {sendingNote ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
                     Send

@@ -87,7 +87,17 @@
       "calt" 1;
   }
 
- 
+  /* 👇 اینو اضافه کن - اسکرول مخفی برای کل سایت */
+  html, body {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+
   .gradient-bg {
     background: linear-gradient(
       135deg,
@@ -126,8 +136,9 @@
   .glass-card {
     @apply bg-white/40 backdrop-blur-md border border-white/60;
   }
+  
   .custom-scrollbar {
-    scrollbar-width: none; /* Firefox */
+    scrollbar-width: none;
   }
 
   .custom-scrollbar::-webkit-scrollbar {

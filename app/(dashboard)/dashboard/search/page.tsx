@@ -83,7 +83,7 @@ function SearchContent() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center h-full w-full">
         <div className="text-center">
           <Loader2 className="h-12 w-12 animate-spin text-[#8a9df0] mx-auto mb-4" />
           <p className="text-slate-500 text-sm">Searching for "<strong>{initialQ}</strong>"...</p>
@@ -93,11 +93,10 @@ function SearchContent() {
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full space-y-8">
-          {/* Header */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between w-full flex-wrap gap-3">
             <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-600 hover:text-[#8a9df0] transition-colors group">
               <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
               <span>Back</span>
@@ -110,7 +109,7 @@ function SearchContent() {
           </div>
 
           {!loading && total === 0 && initialQ && (
-            <div className="bg-white/40 rounded-3xl p-16 text-center">
+            <div className="bg-white/40 rounded-3xl p-16 text-center w-full">
               <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-6">
                 <Search size={36} className="text-slate-300" />
               </div>
@@ -121,14 +120,13 @@ function SearchContent() {
             </div>
           )}
 
-          {/* Results grouped by type */}
           {typeOrder.map((type) => {
             const items = groupedResults[type];
             if (!items || items.length === 0) return null;
             const Icon = TYPE_ICONS[type] || CheckCircle2;
 
             return (
-              <div key={type} className="space-y-3">
+              <div key={type} className="space-y-3 w-full">
                 <div className="flex items-center gap-3">
                   <div className={`p-2 rounded-xl bg-gradient-to-br ${TYPE_GRADIENTS[type]} border`}>
                     <Icon size={20} className={
@@ -142,14 +140,14 @@ function SearchContent() {
                   <Badge className="bg-slate-100 text-slate-600 border-0 text-xs">{items.length}</Badge>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
                   {items.map((result, index) => (
                     <Link
                       key={`${result.type}-${result.id}-${index}`}
                       href={result.url !== "#" ? result.url : "#"}
-                      className={`block bg-gradient-to-br ${TYPE_GRADIENTS[type]} rounded-2xl p-5 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 group`}
+                      className={`block bg-gradient-to-br ${TYPE_GRADIENTS[type]} rounded-2xl p-5 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 group w-full`}
                     >
-                      <div className="flex items-start gap-3">
+                      <div className="flex items-start gap-3 w-full">
                         <div className={`p-2 rounded-xl bg-white/70 ${type === "task" ? "text-blue-500" : type === "issue" ? "text-red-500" : type === "project" ? "text-[#8a9df0]" : type === "ticket" ? "text-purple-500" : "text-cyan-500"} group-hover:scale-110 transition-transform shrink-0`}>
                           <Icon size={18} />
                         </div>
@@ -160,7 +158,7 @@ function SearchContent() {
                           {result.subtitle && (
                             <p className="text-xs text-slate-500 mt-1 truncate">{result.subtitle}</p>
                           )}
-                          <div className="flex items-center gap-2 mt-3">
+                          <div className="flex items-center gap-2 mt-3 flex-wrap">
                             {result.status && (
                               <Badge className={`text-[10px] border-0 ${
                                 result.status === "DONE" || result.status === "RESOLVED" ? "bg-green-100 text-green-700" :
@@ -186,9 +184,8 @@ function SearchContent() {
             );
           })}
 
-          {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 pt-4 pb-8">
+            <div className="flex items-center justify-center gap-3 pt-4 pb-8 w-full flex-wrap">
               <button
                 onClick={() => performSearch(initialQ, page - 1)}
                 disabled={page === 1}
@@ -196,7 +193,7 @@ function SearchContent() {
               >
                 ← Previous
               </button>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap justify-center">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                   <button
                     key={p}
@@ -229,7 +226,7 @@ function SearchContent() {
 export default function SearchPage() {
   return (
     <Suspense fallback={
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center h-full w-full">
         <Loader2 className="h-10 w-10 animate-spin text-[#8a9df0]" />
       </div>
     }>

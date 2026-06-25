@@ -8,8 +8,6 @@ import {
   Bug,
   Ticket,
   X,
-  PanelLeftClose,
-  PanelLeftOpen,
   Tag,
   User,
   Settings,
@@ -18,6 +16,8 @@ import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useCallback } from "react";
 import { useUserStore } from "@/stores/useUserStore";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
+import Image from "next/image";
 
 interface SidebarProps {
   activeTab: string;
@@ -41,7 +41,7 @@ export function Sidebar({
   const [openTooltipIndex, setOpenTooltipIndex] = useState<number | null>(null);
 
   const { user } = useUserStore();
-  const isOwner = user?.role === "OWNER";
+  const { isOwner, isEmployee, isSupporter } = useRoleAccess();
 
   useEffect(() => {
     const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
@@ -87,36 +87,83 @@ export function Sidebar({
   }, [user]);
 
   const navItems = [
-    { icon: <LayoutDashboard size={20} />, label: "Dashboard", tab: "Dashboard" },
-    
-    { icon: <FolderKanban size={20} />, label: "Projects", tab: "Projects" },
-    
+    { 
+      icon: <LayoutDashboard size={20} />, 
+      label: "Dashboard", 
+      tab: "Dashboard",
+      activeColor: "from-[#8a9df0]/20 to-[#E3D7FF]/20 text-[#8a9df0] border-[#8a9df0]/30",
+      hoverColor: "hover:bg-[#8a9df0]/10 hover:text-[#8a9df0]",
+      iconColor: "text-[#8a9df0]",
+    },
+    { 
+      icon: <FolderKanban size={20} />, 
+      label: "Projects", 
+      tab: "Projects",
+      activeColor: "from-cyan-100/50 to-blue-100/50 text-cyan-600 border-cyan-200",
+      hoverColor: "hover:bg-cyan-50 hover:text-cyan-600",
+      iconColor: "text-cyan-500",
+    },
     {
       icon: <CheckSquare size={20} />,
       label: "Tasks",
       tab: "Tasks",
+      activeColor: "from-emerald-100/50 to-green-100/50 text-emerald-600 border-emerald-200",
+      hoverColor: "hover:bg-emerald-50 hover:text-emerald-600",
+      iconColor: "text-emerald-500",
       subItems: [
         { label: "All Tasks", tab: "Tasks - All" },
         { label: "Create New Task", tab: "Tasks - New" },
       ],
     },
-    
-    { icon: <Bug size={20} />, label: "Issues & Bugs", tab: "Issues & Bugs" },
-    
-    { icon: <Ticket size={20} />, label: "Tickets", tab: "Tickets", badge: ticketBadge },
-    
-    { icon: <Users size={20} />, label: "Diagonally Team", tab: "Team" },
-    
+    { 
+      icon: <Bug size={20} />, 
+      label: "Issues & Bugs", 
+      tab: "Issues & Bugs",
+      activeColor: "from-red-100/50 to-orange-100/50 text-red-500 border-red-200",
+      hoverColor: "hover:bg-red-50 hover:text-red-500",
+      iconColor: "text-red-400",
+    },
+    { 
+      icon: <Ticket size={20} />, 
+      label: "Tickets", 
+      tab: "Tickets", 
+      badge: ticketBadge,
+      activeColor: "from-purple-100/50 to-violet-100/50 text-purple-600 border-purple-200",
+      hoverColor: "hover:bg-purple-50 hover:text-purple-600",
+      iconColor: "text-purple-500",
+    },
+    { 
+      icon: <Users size={20} />, 
+      label: "Diagonally Team", 
+      tab: "Team",
+      activeColor: "from-[#F995E1]/20 to-[#c73e8d]/20 text-[#c73e8d] border-[#F995E1]/30",
+      hoverColor: "hover:bg-[#F995E1]/10 hover:text-[#c73e8d]",
+      iconColor: "text-[#F995E1]",
+    },
     ...(isOwner ? [
-      { icon: <Users size={20} />, label: "Employees", tab: "Employees" },
-      { icon: <Tag size={20} />, label: "Technical Roles", tab: "Technical Roles" },
+      { 
+        icon: <Users size={20} />, 
+        label: "Employees", 
+        tab: "Employees",
+        activeColor: "from-amber-100/50 to-orange-100/50 text-amber-600 border-amber-200",
+        hoverColor: "hover:bg-amber-50 hover:text-amber-600",
+        iconColor: "text-amber-500",
+      },
+      { 
+        icon: <Tag size={20} />, 
+        label: "Technical Roles", 
+        tab: "Technical Roles",
+        activeColor: "from-indigo-100/50 to-blue-100/50 text-indigo-600 border-indigo-200",
+        hoverColor: "hover:bg-indigo-50 hover:text-indigo-600",
+        iconColor: "text-indigo-500",
+      },
     ] : []),
   ];
 
   return (
     <>
       <div
-        className={`fixed inset-0 gradient-dashboard/40 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300 ease-in-out ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        className={`fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300 ease-in-out w-full ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -130,36 +177,35 @@ export function Sidebar({
         role="navigation"
         aria-label="Main navigation"
       >
-        <div className={`flex flex-col h-full transition-all duration-300 ${isCollapsed ? "lg:px-2 lg:py-4 p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"}`}>
+        <div className={`flex flex-col h-full w-full transition-all duration-300 ${isCollapsed ? "lg:px-2 lg:py-4 p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"}`}>
           
-          {/* Logo Section */}
-          <div className={`flex items-center transition-all duration-300 ${isCollapsed ? "lg:justify-center lg:mb-6 lg:flex-col justify-between mb-8" : "justify-between mb-8 lg:mb-10"}`}>
-            <div className={`flex items-center gap-3 px-2 transition-all duration-300 ${isCollapsed ? "lg:px-0 lg:flex-col lg:gap-1" : ""}`}>
-              <div className={`rounded-xl bg-gradient-to-tr from-[#8a9df0] to-[#E3D7FF] flex items-center justify-center shadow-lg text-white font-bold transition-all hover:scale-105 ${isCollapsed ? "lg:w-10 lg:h-10 lg:text-lg w-10 h-10 text-xl" : "w-10 h-10 lg:w-11 lg:h-11 text-xl"}`}>
-                DT
+          <div className={`flex items-center w-full transition-all duration-300 ${isCollapsed ? "lg:justify-center lg:mb-6 lg:flex-col justify-between mb-8" : "justify-between mb-6"}`}>
+            <button 
+              onClick={handleToggleCollapse}
+              className={`flex items-center gap-2 px-2 transition-all duration-300 hover:opacity-80 ${isCollapsed ? "lg:px-0 lg:flex-col lg:gap-1" : ""}`}
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              <div className={`relative overflow-hidden flex items-center justify-center transition-all hover:scale-105 shrink-0 rounded-full ${isCollapsed ? "lg:w-10 lg:h-10 w-10 h-10" : "w-9 h-9 lg:w-10 lg:h-10"}`}>
+                <Image
+                  src="/images/logo3.png"
+                  alt="DiagonallyTask Logo"
+                  width={60}
+                  height={60}
+                  className="w-full h-full object-cover rounded-full"
+                  priority
+                />
               </div>
-              <span className={`font-semibold text-slate-800 tracking-tight transition-all duration-300 ${isCollapsed ? "lg:hidden text-xl lg:text-2xl" : "text-xl lg:text-2xl"}`}>
+              <span className={`font-semibold text-slate-800 tracking-tight transition-all duration-300 ${isCollapsed ? "lg:hidden text-lg lg:text-xl" : "text-lg lg:text-xl"}`}>
                 DiagonallyTask
               </span>
-            </div>
+            </button>
             <Button variant="ghost" size="icon" className="lg:hidden text-slate-600 hover:text-slate-800 hover:bg-white/50 rounded-xl transition-all" onClick={onClose} aria-label="Close menu">
               <X size={22} />
             </Button>
           </div>
 
-          {/* Collapse Button */}
-          <div className={`hidden lg:flex items-center justify-center transition-all duration-300 ${isCollapsed ? "mb-4" : "mb-6"}`}>
-            <Button variant="ghost" size="sm" onClick={handleToggleCollapse} 
-              className={`group relative transition-all duration-300 ${isCollapsed ? "w-12 h-12 p-0 rounded-xl hover:bg-white/40 hover:shadow-md" : "w-full h-10 rounded-xl hover:bg-white/40 hover:shadow-sm justify-start px-4 gap-3"}`} 
-              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
-              <div className={`flex items-center gap-3 transition-all ${isCollapsed ? "text-slate-500 group-hover:text-[#8a9df0] group-hover:scale-110" : "text-slate-600 group-hover:text-[#8a9df0]"}`}>
-                {isCollapsed ? <PanelLeftOpen size={20} strokeWidth={2} /> : <><PanelLeftClose size={20} strokeWidth={2} /><span className="text-sm font-medium">Collapse Menu</span></>}
-              </div>
-            </Button>
-          </div>
-
           {/* Navigation Items */}
-          <nav className={`flex-1 overflow-y-auto custom-scrollbar transition-all duration-300 ${isCollapsed ? "lg:space-y-2 space-y-1.5" : "space-y-1.5"} ${isCollapsed ? "lg:pr-0 pr-1" : "pr-1"} ${isAnimating ? "pointer-events-none" : ""}`}>
+          <nav className={`flex-1 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] transition-all duration-300 ${isCollapsed ? "lg:space-y-2 space-y-1.5" : "space-y-1.5"} ${isCollapsed ? "lg:pr-0 pr-1" : "pr-1"} ${isAnimating ? "pointer-events-none" : ""}`}>
             {navItems.map((item, index) => (
               <NavItem 
                 key={item.tab} 
@@ -170,6 +216,9 @@ export function Sidebar({
                 badge={item.badge} 
                 collapsed={isCollapsed && !isAnimating} 
                 isDrawerMode={isDrawerMode}
+                activeColor={item.activeColor}
+                hoverColor={item.hoverColor}
+                iconColor={item.iconColor}
                 subItems={item.subItems?.map((sub) => ({ 
                   label: sub.label, 
                   active: activeTab === sub.tab, 
@@ -182,7 +231,7 @@ export function Sidebar({
           </nav>
 
           {/* Sessions at bottom */}
-          <div className={`pt-4 border-t border-white/30 transition-all duration-300 ${isCollapsed ? "lg:mt-2" : "mt-4"} ${isAnimating ? "pointer-events-none" : ""}`}>
+          <div className={`pt-3 border-t border-white/30 w-full transition-all duration-300 ${isCollapsed ? "lg:mt-2" : "mt-3"} ${isAnimating ? "pointer-events-none" : ""}`}>
             <NavItem 
               icon={<Settings size={20} />} 
               label="Sessions" 
@@ -190,6 +239,9 @@ export function Sidebar({
               onClick={() => { setActiveTab("Sessions"); onClose?.(); }}
               collapsed={isCollapsed && !isAnimating} 
               isDrawerMode={isDrawerMode}
+              activeColor="from-slate-100/50 to-gray-100/50 text-slate-600 border-slate-200"
+              hoverColor="hover:bg-slate-50 hover:text-slate-700"
+              iconColor="text-slate-500"
               onTooltipChange={(isOpen) => handleTooltipChange(999, isOpen)}
               forceCloseTooltip={openTooltipIndex !== null && openTooltipIndex !== 999}
             />

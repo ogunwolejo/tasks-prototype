@@ -72,9 +72,35 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
   },
+  logout: async () => {
+    try {
+      await authApi.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+      }
+      set({ 
+        user: null, 
+        error: null, 
+        isLoading: false, 
+        isAuthenticated: false 
+      });
+    }
+  },
+  forceLogout: async () => {
+    await authApi.forceLogout();
+    set({ 
+      user: null, 
+      error: null, 
+      isLoading: false, 
+      isAuthenticated: false 
+    });
+  },
 }));
 
-// Hydrate immediately on import
 if (typeof window !== "undefined") {
   useUserStore.getState().hydrate();
 }

@@ -31,7 +31,7 @@ export const dashboardApi = {
       completedTasks: tasks.filter((t) => t.status === "DONE").length,
       openIssues: issues.filter((i) => i.status === "OPEN" || i.status === "BLOCKED").length,
       activeProjects: projectsRes.data.filter((p) => p.status === "ACTIVE").length,
-      pendingTickets: tickets.filter((t) => t.status === "PENDING" || t.status === "ASSIGNED").length,
+      pendingTickets: tickets.filter((t) => t.status === "PENDING").length,
       totalEmployees: employeesRes.length,
     };
   },
@@ -77,7 +77,7 @@ export const dashboardApi = {
     };
   },
 
-  getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
+ getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
     const today = new Date();
     const weekData: WeeklyChartData[] = [];
 
@@ -86,16 +86,46 @@ export const dashboardApi = {
       date.setDate(date.getDate() - i);
       const dateStr = date.toISOString().split("T")[0];
 
-      const [tasksRes, issuesRes] = await Promise.all([
+      const [tasksRes, issuesRes, ticketsRes] = await Promise.all([
         dailyTaskApi.getAll({ date: dateStr, limit: 100 }),
         dailyIssueApi.getAll({ date: dateStr, limit: 100 }),
+        supportTicketApi.getAll({ limit: 100 }),
       ]);
+
+      const allTickets = ticketsRes.data || [];
+      
+      const todayTickets = allTickets.filter((t: any) => {
+        const ticketDate = new Date(t.createdAt).toISOString().split("T")[0];
+        return ticketDate === dateStr;
+      });
 
       weekData.push({
         day: date.toLocaleDateString("en-US", { weekday: "short" }),
         date: dateStr,
         tasks: tasksRes.meta.total,
         issues: issuesRes.meta.total,
+        tickets: todayTickets.length,
+        ticketDetails: todayTickets.map((t: any) => ({
+          ticketNumber: t.ticketNumber,
+          title: t.title,
+          status: t.status,
+          projectName: t.project?.name || "No Project",
+          assigneeName: t.assignee ? `${t.assignee.firstName} ${t.assignee.lastName}` : "Unassigned",
+        })),
+        taskDetails: tasksRes.data.map((t: any) => ({
+          taskNumber: t.taskNumber,
+          title: t.title,
+          status: t.status,
+          projectName: t.project?.name || "No Project",
+          userName: t.user ? `${t.user.firstName} ${t.user.lastName}` : "Unassigned",
+        })),
+        issueDetails: issuesRes.data.map((i: any) => ({
+          id: i.id,
+          issue: i.issue,
+          status: i.status,
+          projectName: i.project?.name || "No Project",
+          userName: i.user ? `${i.user.firstName} ${i.user.lastName}` : "Unknown",
+        })),
       });
     }
 

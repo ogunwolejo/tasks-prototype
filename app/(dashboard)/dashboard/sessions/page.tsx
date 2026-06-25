@@ -67,22 +67,19 @@ export default function SessionsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full space-y-8">
           
-          {/* Header */}
           <div>
             <h2 className="text-2xl font-bold text-slate-800">Settings</h2>
             <p className="text-sm text-slate-400 mt-1">Manage your account settings and active sessions.</p>
           </div>
 
-          {/* Quick Access Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {/* Sessions Card */}
-            <div className="bg-gradient-to-br from-[#8a9df0]/5 to-[#E3D7FF]/10 rounded-2xl p-6 border border-white/60 hover:shadow-lg transition-all cursor-default">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
+            <div className="bg-gradient-to-br from-[#8a9df0]/5 to-[#E3D7FF]/10 rounded-2xl p-6 border border-white/60 hover:shadow-lg transition-all cursor-default w-full">
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-[#8a9df0]/10 rounded-xl">
+                <div className="p-2.5 bg-[#8a9df0]/10 rounded-xl shrink-0">
                   <Monitor size={22} className="text-[#8a9df0]" />
                 </div>
                 <div>
@@ -93,14 +90,13 @@ export default function SessionsPage() {
               <p className="text-sm text-slate-500">Manage your active sessions across all devices.</p>
             </div>
 
-            {/* Profile Card - Clickable */}
             <button 
               onClick={() => router.push("/dashboard/profile")}
-              className="bg-gradient-to-br from-[#F995E1]/5 to-[#c73e8d]/10 rounded-2xl p-6 border border-white/60 hover:shadow-lg hover:border-[#F995E1]/30 transition-all text-left group"
+              className="bg-gradient-to-br from-[#F995E1]/5 to-[#c73e8d]/10 rounded-2xl p-6 border border-white/60 hover:shadow-lg hover:border-[#F995E1]/30 transition-all text-left group w-full"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-[#F995E1]/10 rounded-xl">
+                  <div className="p-2.5 bg-[#F995E1]/10 rounded-xl shrink-0">
                     <User size={22} className="text-[#F995E1]" />
                   </div>
                   <div>
@@ -108,15 +104,14 @@ export default function SessionsPage() {
                     <p className="text-xs text-slate-400">View and edit your profile</p>
                   </div>
                 </div>
-                <ArrowRight size={18} className="text-slate-300 group-hover:text-[#F995E1] group-hover:translate-x-1 transition-all" />
+                <ArrowRight size={18} className="text-slate-300 group-hover:text-[#F995E1] group-hover:translate-x-1 transition-all shrink-0" />
               </div>
             </button>
           </div>
 
-          {/* Sessions Table */}
-          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/30 rounded-xl text-[#8a9df0]">
+              <div className="p-2 bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/30 rounded-xl text-[#8a9df0] shrink-0">
                 <Shield size={18} />
               </div>
               <div>
@@ -126,17 +121,17 @@ export default function SessionsPage() {
             </div>
 
             {loading ? (
-              <div className="flex justify-center py-12">
+              <div className="flex justify-center py-12 w-full">
                 <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
               </div>
             ) : sessions.length === 0 ? (
-              <div className="text-center py-12">
+              <div className="text-center py-12 w-full">
                 <Monitor size={40} className="text-slate-300 mx-auto mb-3" />
                 <p className="text-sm text-slate-500">No active sessions found</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
+                <table className="w-full min-w-[600px]">
                   <thead>
                     <tr className="border-b border-slate-100">
                       <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Device</th>
@@ -210,8 +205,7 @@ export default function SessionsPage() {
             )}
           </div>
 
-          {/* Info */}
-          <div className="bg-amber-50/50 border border-amber-200 rounded-2xl p-5">
+          <div className="bg-amber-50/50 border border-amber-200 rounded-2xl p-5 w-full">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-amber-100 rounded-xl shrink-0">
                 <Shield size={18} className="text-amber-600" />

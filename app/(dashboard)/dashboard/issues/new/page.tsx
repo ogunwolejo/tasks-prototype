@@ -71,18 +71,18 @@ export default function NewIssuePage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full">
           
-          <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-500 hover:text-[#8a9df0] transition-colors group">
+          <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-500 hover:text-[#8a9df0] transition-colors group mb-6">
             <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
             <span className="text-sm">Back to Issues</span>
           </button>
 
-          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3 bg-gradient-to-br from-red-100 to-orange-100 rounded-2xl text-red-500 shadow-sm">
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
+            <div className="flex items-center gap-4 mb-8 w-full">
+              <div className="p-3 bg-gradient-to-br from-red-100 to-orange-100 rounded-2xl text-red-500 shadow-sm shrink-0">
                 <AlertCircle size={24} />
               </div>
               <div>
@@ -91,14 +91,13 @@ export default function NewIssuePage() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Project */}
-              <div className="space-y-1.5" ref={projectRef}>
+            <form onSubmit={handleSubmit} className="space-y-5 w-full">
+              <div className="space-y-1.5 w-full" ref={projectRef}>
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <FolderKanban size={12} className="text-blue-400" />
                   Project
                 </label>
-                <div className="relative">
+                <div className="relative w-full">
                   <button
                     type="button"
                     onClick={() => setShowProjectDropdown(!showProjectDropdown)}
@@ -111,7 +110,7 @@ export default function NewIssuePage() {
                     <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
                   </button>
                   {showProjectDropdown && (
-                    <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto">
+                    <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                       <button
                         type="button"
                         onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }}
@@ -134,8 +133,7 @@ export default function NewIssuePage() {
                 </div>
               </div>
 
-              {/* Issue */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <AlertCircle size={12} className="text-red-400" />
                   Issue Description <span className="text-red-400">*</span>
@@ -144,14 +142,13 @@ export default function NewIssuePage() {
                   value={formData.issue}
                   onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
                   placeholder="Describe the issue..."
-                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                   required
                   disabled={saving}
                 />
               </div>
 
-              {/* Location */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <MapPin size={12} className="text-amber-400" />
                   Location
@@ -160,13 +157,12 @@ export default function NewIssuePage() {
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="e.g., src/auth/login.ts:42"
-                  className={inputCls}
+                  className={inputCls + " w-full"}
                   disabled={saving}
                 />
               </div>
 
-              {/* Impact */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <Zap size={12} className="text-orange-400" />
                   Impact <span className="text-red-400">*</span>
@@ -175,14 +171,13 @@ export default function NewIssuePage() {
                   value={formData.impact}
                   onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
                   placeholder="What is the impact of this issue?"
-                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                   required
                   disabled={saving}
                 />
               </div>
 
-              {/* Solution */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <Lightbulb size={12} className="text-green-400" />
                   Solution <span className="text-red-400">*</span>
@@ -191,14 +186,13 @@ export default function NewIssuePage() {
                   value={formData.solution}
                   onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
                   placeholder="How was it resolved?"
-                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                   required
                   disabled={saving}
                 />
               </div>
 
-              {/* Status */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 ml-0.5">Status</label>
                 <div className="flex gap-2 flex-wrap">
                   {(["OPEN", "RESOLVED", "BLOCKED"] as const).map((s) => {
@@ -224,8 +218,7 @@ export default function NewIssuePage() {
                 </div>
               </div>
 
-              {/* Buttons */}
-              <div className="pt-4 flex gap-3 justify-end">
+              <div className="pt-4 flex gap-3 justify-end w-full">
                 <Button
                   type="button"
                   variant="ghost"

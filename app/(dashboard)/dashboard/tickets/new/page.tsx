@@ -12,6 +12,7 @@ import { Project } from "@/types/project.types";
 import { TicketType, TicketPriority } from "@/types/support-ticket.types";
 import { toast } from "sonner";
 import { ArrowLeft, Ticket, Loader2, FolderKanban, ChevronDown, AlertCircle, Paperclip, FileText, X } from "lucide-react";
+import { withRoleGuard } from "@/components/auth/withRoleGuard";
 
 const inputCls = "bg-white/60 border border-white/70 rounded-xl h-11 text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 focus-visible:border-[#8a9df0]/50 transition-all placeholder:text-slate-300";
 
@@ -30,7 +31,7 @@ const PRIORITIES: { value: TicketPriority; activeClass: string; label: string }[
   { value: "URGENT", activeClass: "bg-red-100 text-red-700 border-red-200", label: "Urgent" },
 ];
 
-export default function NewTicketPage() {
+function NewTicketPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -112,8 +113,8 @@ export default function NewTicketPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full space-y-6">
           
           <button 
@@ -124,9 +125,9 @@ export default function NewTicketPage() {
             <span className="text-sm">Back to Tickets</span>
           </button>
 
-          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3 bg-gradient-to-br from-[#8a9df0]/20 to-[#F995E1]/20 rounded-2xl text-[#8a9df0] shadow-sm">
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
+            <div className="flex items-center gap-4 mb-8 w-full">
+              <div className="p-3 bg-gradient-to-br from-[#8a9df0]/20 to-[#F995E1]/20 rounded-2xl text-[#8a9df0] shadow-sm shrink-0">
                 <Ticket size={24} />
               </div>
               <div>
@@ -135,8 +136,8 @@ export default function NewTicketPage() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-1.5">
+            <form onSubmit={handleSubmit} className="space-y-6 w-full">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <Ticket size={12} className="text-[#8a9df0]" />
                   Title <span className="text-red-400">*</span>
@@ -145,13 +146,13 @@ export default function NewTicketPage() {
                   value={formData.title} 
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })} 
                   placeholder="Brief description of the issue"
-                  className={inputCls}
+                  className={inputCls + " w-full"}
                   required 
                   disabled={saving} 
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <AlertCircle size={12} className="text-[#8a9df0]" />
                   Description
@@ -160,12 +161,12 @@ export default function NewTicketPage() {
                   value={formData.description} 
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })} 
                   placeholder="Detailed description of the issue..."
-                  className="bg-white/60 border border-white/70 rounded-xl min-h-[120px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                  className="bg-white/60 border border-white/70 rounded-xl min-h-[120px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                   disabled={saving} 
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
                 <div className="space-y-2">
                   <label className="text-xs font-medium text-slate-500 ml-0.5">Type</label>
                   <div className="flex flex-wrap gap-1.5">
@@ -207,12 +208,12 @@ export default function NewTicketPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5" ref={projectRef}>
+              <div className="space-y-1.5 w-full" ref={projectRef}>
                 <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                   <FolderKanban size={12} className="text-[#8a9df0]" />
                   Project
                 </label>
-                <div className="relative">
+                <div className="relative w-full">
                   <button
                     type="button"
                     onClick={() => setShowProjectDropdown(!showProjectDropdown)}
@@ -225,7 +226,7 @@ export default function NewTicketPage() {
                     <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
                   </button>
                   {showProjectDropdown && (
-                    <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto">
+                    <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                       <button
                         type="button"
                         onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }}
@@ -251,9 +252,9 @@ export default function NewTicketPage() {
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 w-full">
                 <label className="text-xs font-medium text-slate-500 ml-0.5">Attachments</label>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                   <Button
                     type="button"
                     variant="outline"
@@ -290,7 +291,7 @@ export default function NewTicketPage() {
                       >
                         <FileText size={12} className="text-[#8a9df0]" />
                         <span className="max-w-[150px] truncate">{file.name}</span>
-                        <span className="text-slate-400">({formatFileSize(file.size)})</span>
+                        <span className="text-slate-400 shrink-0">({formatFileSize(file.size)})</span>
                         <button 
                           type="button"
                           onClick={() => removeAttachment(i)} 
@@ -304,7 +305,7 @@ export default function NewTicketPage() {
                 )}
               </div>
 
-              <div className="pt-4 flex gap-3 justify-end">
+              <div className="pt-4 flex gap-3 justify-end w-full">
                 <Button
                   type="button"
                   variant="ghost"
@@ -330,3 +331,7 @@ export default function NewTicketPage() {
     </div>
   );
 }
+
+export default withRoleGuard(NewTicketPage, {
+  allowedRoles: ["OWNER", "SUPPORTER"],
+});

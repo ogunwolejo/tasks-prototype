@@ -1,9 +1,9 @@
 // app/login/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { User, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
@@ -17,7 +17,28 @@ import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const setUser = useUserStore((state) => state.setUser);
+  const clearUser = useUserStore((state) => state.clearUser);
+
+  useEffect(() => {
+    const reason = searchParams.get("reason");
+    
+    if (reason === "session_expired" || reason === "no_token" || reason === "logged_out") {
+      clearUser();
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        sessionStorage.clear();
+      }
+      
+      if (reason === "session_expired") {
+        toast.error("Session expired. Please login again.");
+      } else if (reason === "logged_out") {
+        toast.success("Logged out successfully");
+      }
+    }
+  }, [searchParams, clearUser]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,7 +78,7 @@ export default function LoginPage() {
     <div className="min-h-screen w-full flex font-sans overflow-hidden relative gradient-bg">
       <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px] pointer-events-none z-0" />
 
-      <div className="relative z-10 w-full md:w-1/2 p-8 sm:p-12 lg:p-20 flex flex-col justify-center">
+      <div className="relative z-10 w-full md:w-1/2 p-8 sm:p-12 lg:p-20 flex flex-col justify-center overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <div className="max-w-md w-full mx-auto space-y-7">
           <div className="mb-8">
             <h2 className="text-[2.75rem] text-foreground mb-2 tracking-tight">
@@ -68,8 +89,8 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div className="relative">
+          <form onSubmit={handleLogin} className="space-y-5 w-full">
+            <div className="relative w-full">
               <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                 <User className="h-5 w-5 text-muted-foreground" />
               </div>
@@ -78,13 +99,13 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
-                className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm"
+                className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
                 placeholder="Username or email"
                 required
               />
             </div>
 
-            <div className="relative">
+            <div className="relative w-full">
               <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                 <Lock className="h-5 w-5 text-muted-foreground" />
               </div>
@@ -93,7 +114,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
-                className="pl-12 pr-12 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm"
+                className="pl-12 pr-12 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
                 placeholder="Password"
                 required
               />
@@ -112,7 +133,7 @@ export default function LoginPage() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-sm px-2 pt-1">
+            <div className="flex items-center justify-between text-sm px-2 pt-1 w-full">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="remember"
@@ -127,13 +148,13 @@ export default function LoginPage() {
               </div>
               <Link
                 href="/auth/forgot-password"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
               >
                 Forgot password?
               </Link>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 w-full">
               <Button
                 type="submit"
                 disabled={isLoading}
@@ -148,7 +169,7 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="relative flex items-center py-2">
+          <div className="relative flex items-center py-2 w-full">
             <div className="flex-grow border-t border-gray-300" />
             <span className="flex-shrink-0 mx-4 text-muted-foreground text-sm">
               Or continue with

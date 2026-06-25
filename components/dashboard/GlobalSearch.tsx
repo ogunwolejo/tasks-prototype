@@ -85,7 +85,7 @@ export function GlobalSearch() {
     ? createPortal(
         <div
           ref={dropdownRef}
-          className="fixed bg-white/95 backdrop-blur-xl rounded-2xl border border-white/60 shadow-2xl overflow-y-auto"
+          className="fixed bg-white/95 backdrop-blur-xl rounded-2xl border border-white/60 shadow-2xl overflow-y-auto hide-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           style={{
             top: containerRef.current
               ? containerRef.current.getBoundingClientRect().bottom + 8
@@ -101,12 +101,12 @@ export function GlobalSearch() {
           }}
         >
           {results.length === 0 && !loading ? (
-            <div className="px-4 py-8 text-center">
+            <div className="px-4 py-8 text-center w-full">
               <Search size={24} className="text-slate-300 mx-auto mb-2" />
               <p className="text-sm text-slate-500">No results found for "{query}"</p>
             </div>
           ) : (
-            <>
+            <div className="w-full">
               {results.map((result, index) => {
                 const Icon = TYPE_ICONS[result.type] || CheckCircle2;
                 return (
@@ -115,7 +115,7 @@ export function GlobalSearch() {
                     onClick={() => handleSelect(result)}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[#8a9df0]/5 transition-colors text-left border-b border-slate-100 last:border-0"
                   >
-                    <div className={`p-1.5 rounded-lg bg-white/50 ${
+                    <div className={`p-1.5 rounded-lg bg-white/50 shrink-0 ${
                       result.type === "task" ? "text-blue-500" :
                       result.type === "issue" ? "text-red-500" :
                       result.type === "project" ? "text-[#8a9df0]" :
@@ -123,7 +123,7 @@ export function GlobalSearch() {
                     }`}>
                       <Icon size={16} />
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 w-full">
                       <p className="text-sm font-medium text-slate-800 truncate">{result.title}</p>
                       {result.subtitle && <p className="text-xs text-slate-500 truncate">{result.subtitle}</p>}
                     </div>
@@ -154,7 +154,7 @@ export function GlobalSearch() {
                   View all {total} results →
                 </button>
               )}
-            </>
+            </div>
           )}
         </div>,
         document.body
@@ -178,8 +178,8 @@ export function GlobalSearch() {
   if (isSearchPage) return null;
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-md">
-      <div className="relative">
+    <div ref={containerRef} className="relative w-full max-w-full sm:max-w-md">
+      <div className="relative w-full">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 z-10" />
         <Input
           value={query}
@@ -187,11 +187,11 @@ export function GlobalSearch() {
           onFocus={() => { if (results.length > 0) setOpen(true); }}
           onKeyDown={handleKeyDown}
           placeholder="Search..."
-          className="pl-10 pr-10 bg-white/40 border border-white/50 rounded-xl h-10 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-[#C8D9FC] focus:border-[#8a9df0] transition-all"
+          className="pl-10 pr-10 bg-white/40 border border-white/50 rounded-xl h-10 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-[#C8D9FC] focus:border-[#8a9df0] transition-all w-full"
         />
         {loading && <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a9df0] animate-spin z-10" />}
         {query && !loading && (
-          <button onClick={() => { setQuery(""); setResults([]); setOpen(false); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 z-10">
+          <button onClick={() => { setQuery(""); setResults([]); setOpen(false); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 z-10 shrink-0">
             <X size={16} />
           </button>
         )}

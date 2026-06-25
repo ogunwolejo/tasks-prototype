@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen w-full flex font-sans overflow-hidden relative gradient-bg">
       <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px] pointer-events-none z-0" />
 
-      <div className="relative z-10 w-full md:w-1/2 p-8 sm:p-12 lg:p-20 flex flex-col justify-center">
+      <div className="relative z-10 w-full md:w-1/2 p-8 sm:p-12 lg:p-20 flex flex-col justify-center overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <div className="max-w-md w-full mx-auto space-y-7">
           <div className="mb-8">
             <Link
@@ -95,8 +95,8 @@ export default function ForgotPasswordPage() {
           </div>
 
           {step === "email" && (
-            <form onSubmit={handleEmailSubmit} className="space-y-5">
-              <div className="relative">
+            <form onSubmit={handleEmailSubmit} className="space-y-5 w-full">
+              <div className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                   <Mail className="h-5 w-5 text-muted-foreground" />
                 </div>
@@ -104,14 +104,14 @@ export default function ForgotPasswordPage() {
                   type="email"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm"
+                  className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
                   placeholder="Enter your email"
                   required
                   disabled={isLoading}
                 />
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 w-full">
                 <Button
                   type="submit"
                   disabled={isLoading}
@@ -128,8 +128,8 @@ export default function ForgotPasswordPage() {
           )}
 
           {step === "otp" && (
-            <form onSubmit={handleOtpSubmit} className="space-y-5">
-              <div className="relative">
+            <form onSubmit={handleOtpSubmit} className="space-y-5 w-full">
+              <div className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                   <KeyRound className="h-5 w-5 text-muted-foreground" />
                 </div>
@@ -139,7 +139,7 @@ export default function ForgotPasswordPage() {
                   onChange={(e) =>
                     setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                   }
-                  className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm text-center tracking-widest text-xl"
+                  className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm text-center tracking-widest text-xl w-full"
                   placeholder="000000"
                   maxLength={6}
                   required
@@ -152,7 +152,7 @@ export default function ForgotPasswordPage() {
                 <span className="font-medium text-foreground">{email}</span>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 w-full">
                 <Button
                   type="submit"
                   disabled={isLoading || otpCode.length !== 6}
@@ -180,8 +180,8 @@ export default function ForgotPasswordPage() {
           )}
 
           {step === "reset" && (
-            <form onSubmit={handleResetSubmit} className="space-y-5">
-              <div className="relative">
+            <form onSubmit={handleResetSubmit} className="space-y-5 w-full">
+              <div className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                   <Lock className="h-5 w-5 text-muted-foreground" />
                 </div>
@@ -189,7 +189,7 @@ export default function ForgotPasswordPage() {
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm"
+                  className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
                   placeholder="New password"
                   required
                   disabled={isLoading}
@@ -197,7 +197,7 @@ export default function ForgotPasswordPage() {
                 />
               </div>
 
-              <div className="relative">
+              <div className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                   <Lock className="h-5 w-5 text-muted-foreground" />
                 </div>
@@ -206,7 +206,7 @@ export default function ForgotPasswordPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className={cn(
-                    "pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm",
+                    "pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full",
                     confirmPassword &&
                       newPassword !== confirmPassword &&
                       "border-red-300 focus-visible:border-red-400",
@@ -218,7 +218,7 @@ export default function ForgotPasswordPage() {
                 />
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 w-full">
                 <Button
                   type="submit"
                   disabled={

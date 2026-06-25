@@ -6,6 +6,7 @@ import { Header } from "@/components/dashboard/Header";
 import { useUserStore } from "@/stores/useUserStore";
 import { Loader2 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
+import { RouteGuard } from "@/components/auth/RouteGuard";
 
 function getInitialCollapsedState(): boolean {
   if (typeof window === "undefined") return false;
@@ -125,7 +126,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <Header title={activeTab} onMenuClick={() => setSidebarOpen(true)} />
           <div className="flex-1 p-2 sm:p-3 bg-white/30 overflow-hidden lg:rounded-br-3xl">
             <div className="h-full rounded-2xl sm:rounded-3xl bg-white/60 p-4 sm:p-6 lg:p-8 overflow-y-auto custom-scrollbar">
-              {children}
+              <RouteGuard>
+                {children}
+              </RouteGuard>
             </div>
           </div>
         </main>

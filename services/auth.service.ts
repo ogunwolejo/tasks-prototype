@@ -39,9 +39,32 @@ export const authApi = {
     return response.data;
   },
 
-  logout: async (): Promise<LogoutResponse> => {
-    const response = await api.post<LogoutResponse>("/auth/logout", {});
-    return response.data;
+   logout: async (): Promise<LogoutResponse> => {
+    try {
+      const response = await api.post<LogoutResponse>("/auth/logout", {});
+      return response.data;
+    } catch (error) {
+      console.error("Logout error:", error);
+      return { message: "Logout processed" };
+    }
+  },
+
+   forceLogout: async (): Promise<void> => {
+    try {
+      await api.post("/auth/logout", { force: true });
+    } catch (error) {
+      console.error("Force logout error:", error);
+    } finally {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+      }
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c
+          .replace(/^ +/, "")
+          .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+    }
   },
 
   getProfile: async (): Promise<User> => {

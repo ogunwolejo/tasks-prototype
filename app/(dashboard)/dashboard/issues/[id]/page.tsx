@@ -158,7 +158,7 @@ export default function IssueDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center h-full w-full">
         <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
       </div>
     );
@@ -167,12 +167,11 @@ export default function IssueDetailPage() {
   if (!issue) return null;
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex flex-col h-full w-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
         <div className="w-full">
           
-          {/* Header */}
-          <div className="flex  mb-3 flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex mb-3 flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => router.push("/dashboard/issues")}
@@ -189,7 +188,7 @@ export default function IssueDetailPage() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {!editMode ? (
                 <>
                   <Button
@@ -244,14 +243,12 @@ export default function IssueDetailPage() {
             </div>
           </div>
 
-          {/* Content Card */}
-          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
             
-            {/* Status Section */}
-            <div className="pb-6 mb-6 border-b border-slate-100">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="pb-6 mb-6 border-b border-slate-100 w-full">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-gradient-to-br from-red-100 to-orange-100 rounded-xl text-red-500 shadow-sm">
+                  <div className="p-2.5 bg-gradient-to-br from-red-100 to-orange-100 rounded-xl text-red-500 shadow-sm shrink-0">
                     <AlertCircle size={20} />
                   </div>
                   <div>
@@ -260,7 +257,6 @@ export default function IssueDetailPage() {
                   </div>
                 </div>
                 
-                {/* Quick Status Change */}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs text-slate-400 mr-1">Change to:</span>
                   {(["OPEN", "RESOLVED", "BLOCKED"] as const).map((s) => {
@@ -290,16 +286,14 @@ export default function IssueDetailPage() {
               </div>
             </div>
 
-            {/* Form Fields */}
             {editMode ? (
-              <form onSubmit={handleUpdate} className="space-y-5">
-                {/* Project */}
-                <div className="space-y-1.5" ref={projectRef}>
+              <form onSubmit={handleUpdate} className="space-y-5 w-full">
+                <div className="space-y-1.5 w-full" ref={projectRef}>
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                     <FolderKanban size={12} className="text-blue-400" />
                     Project
                   </label>
-                  <div className="relative">
+                  <div className="relative w-full">
                     <button
                       type="button"
                       onClick={() => setShowProjectDropdown(!showProjectDropdown)}
@@ -312,7 +306,7 @@ export default function IssueDetailPage() {
                       <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
                     </button>
                     {showProjectDropdown && (
-                      <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto">
+                      <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         <button
                           type="button"
                           onClick={() => {
@@ -341,8 +335,7 @@ export default function IssueDetailPage() {
                   </div>
                 </div>
 
-                {/* Issue */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                     <AlertCircle size={12} className="text-red-400" />
                     Issue Description <span className="text-red-400">*</span>
@@ -351,14 +344,13 @@ export default function IssueDetailPage() {
                     value={formData.issue}
                     onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
                     placeholder="Describe the issue..."
-                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                     required
                     disabled={saving}
                   />
                 </div>
 
-                {/* Location */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                     <MapPin size={12} className="text-amber-400" />
                     Location
@@ -367,13 +359,12 @@ export default function IssueDetailPage() {
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder="e.g., src/auth/login.ts:42"
-                    className={inputCls}
+                    className={inputCls + " w-full"}
                     disabled={saving}
                   />
                 </div>
 
-                {/* Impact */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                     <Zap size={12} className="text-orange-400" />
                     Impact <span className="text-red-400">*</span>
@@ -382,14 +373,13 @@ export default function IssueDetailPage() {
                     value={formData.impact}
                     onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
                     placeholder="What is the impact of this issue?"
-                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                     required
                     disabled={saving}
                   />
                 </div>
 
-                {/* Solution */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
                     <Lightbulb size={12} className="text-green-400" />
                     Solution <span className="text-red-400">*</span>
@@ -398,18 +388,16 @@ export default function IssueDetailPage() {
                     value={formData.solution}
                     onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
                     placeholder="How was it resolved?"
-                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300"
+                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
                     required
                     disabled={saving}
                   />
                 </div>
               </form>
             ) : (
-              /* View Mode */
-              <div className="space-y-6">
-                {/* Meta Info */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="bg-white/40 rounded-2xl p-4 border border-white/50">
+              <div className="space-y-6 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                  <div className="bg-white/40 rounded-2xl p-4 border border-white/50 w-full">
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
                       <Clock size={12} />Created At
                     </div>
@@ -424,7 +412,7 @@ export default function IssueDetailPage() {
                       }) : "-"}
                     </p>
                   </div>
-                  <div className="bg-white/40 rounded-2xl p-4 border border-white/50">
+                  <div className="bg-white/40 rounded-2xl p-4 border border-white/50 w-full">
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
                       <FolderKanban size={12} />Project
                     </div>
@@ -434,44 +422,40 @@ export default function IssueDetailPage() {
                   </div>
                 </div>
 
-                {/* Issue Description */}
-                <div className="bg-white/40 rounded-2xl p-5 border border-white/50">
+                <div className="bg-white/40 rounded-2xl p-5 border border-white/50 w-full">
                   <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <AlertCircle size={13} />Issue Description
                   </div>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">
                     {formData.issue || "-"}
                   </p>
                 </div>
 
-                {/* Location */}
                 {formData.location && (
-                  <div className="bg-white/40 rounded-2xl p-5 border border-white/50">
+                  <div className="bg-white/40 rounded-2xl p-5 border border-white/50 w-full">
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                       <MapPin size={13} />Location
                     </div>
-                    <p className="text-sm text-slate-700 font-mono bg-slate-50 px-3 py-1.5 rounded-lg inline-block">
+                    <p className="text-sm text-slate-700 font-mono bg-slate-50 px-3 py-1.5 rounded-lg inline-block break-all">
                       {formData.location}
                     </p>
                   </div>
                 )}
 
-                {/* Impact */}
-                <div className="bg-white/40 rounded-2xl p-5 border border-white/50">
+                <div className="bg-white/40 rounded-2xl p-5 border border-white/50 w-full">
                   <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <Zap size={13} />Impact
                   </div>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">
                     {formData.impact || "-"}
                   </p>
                 </div>
 
-                {/* Solution */}
-                <div className="bg-white/40 rounded-2xl p-5 border border-white/50">
+                <div className="bg-white/40 rounded-2xl p-5 border border-white/50 w-full">
                   <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <Lightbulb size={13} />Solution
                   </div>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">
                     {formData.solution || "-"}
                   </p>
                 </div>

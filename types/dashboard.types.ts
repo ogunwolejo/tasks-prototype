@@ -29,6 +29,26 @@ export interface WeeklyChartData {
   date: string;
   tasks: number;
   issues: number;
+  tickets: number;
+  ticketDetails?: Array<{
+    ticketNumber: number;
+    title: string;
+    status: string;
+    projectName: string;
+    assigneeName: string;
+  }>;
+  taskDetails?: Array<{
+    taskNumber: number;
+    title: string;
+    status: string;
+    projectName: string;
+  }>;
+  issueDetails?: Array<{
+    id: string;
+    issue: string;
+    status: string;
+    projectName: string;
+  }>;
 }
 
 export interface ProgressData {

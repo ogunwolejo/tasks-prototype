@@ -96,7 +96,7 @@ export default function ProjectDetailPage() {
 
   const getFileName = (path: string) => path.split("/").pop() || path;
 
-  if (loading) return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" /></div>;
+  if (loading) return <div className="flex items-center justify-center h-full w-full"><Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" /></div>;
   if (!project) return null;
 
   const members = project.members || [];
@@ -106,8 +106,8 @@ export default function ProjectDetailPage() {
 
   return (
     <>
-      <div className="flex flex-col h-full">
-        <div className="flex-1 overflow-y-auto">
+      <div className="flex flex-col h-full w-full overflow-hidden">
+        <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
           <div className="w-full space-y-6">
             
             <button onClick={() => router.push("/dashboard/projects")} className="flex items-center gap-2 text-slate-500 hover:text-[#8a9df0] group">
@@ -115,10 +115,9 @@ export default function ProjectDetailPage() {
               <span>Back to Projects</span>
             </button>
 
-            <div className="bg-gradient-to-br from-white/70 via-white/50 to-[#E3D7FF]/20 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border-2 border-white/60 shadow-xl shadow-purple-200/30">
+            <div className="bg-gradient-to-br from-white/70 via-white/50 to-[#E3D7FF]/20 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border-2 border-white/60 shadow-xl shadow-purple-200/30 w-full">
 
-              {/* Header */}
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-8 w-full">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl border-2 border-white/90 shadow-lg overflow-hidden bg-gradient-to-br from-[#8a9df0]/30 via-[#a78bfa]/30 to-[#F995E1]/30 shrink-0">
                     {project.image ? (
@@ -130,7 +129,7 @@ export default function ProjectDetailPage() {
                     )}
                   </div>
                   <div>
-                    <div className="flex items-center gap-3 mb-1">
+                    <div className="flex items-center gap-3 mb-1 flex-wrap">
                       <h2 className="text-2xl font-bold text-slate-800">{project.name}</h2>
                       <Badge className={`${project.status==="ACTIVE"?"bg-gradient-to-r from-emerald-400 to-green-500 text-white":"bg-slate-100 text-slate-600"} border-0`}>
                         {project.status}
@@ -168,17 +167,15 @@ export default function ProjectDetailPage() {
                 )}
               </div>
 
-              {/* Description */}
               {project.description && (
-                <div className="mb-8 bg-white/40 rounded-2xl p-5 border border-white/60">
+                <div className="mb-8 bg-white/40 rounded-2xl p-5 border border-white/60 w-full">
                   <h3 className="text-sm font-semibold text-slate-600 mb-2">About this project</h3>
-                  <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">{project.description}</p>
+                  <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap break-words">{project.description}</p>
                 </div>
               )}
 
-              {/* Repositories */}
               {project.repositories && project.repositories.length > 0 && (
-                <div className="mb-8">
+                <div className="mb-8 w-full">
                   <div className="flex items-center gap-2 mb-3">
                     <GitBranch size={18} className="text-[#8a9df0]" />
                     <h3 className="text-lg font-bold text-slate-800">Repositories</h3>
@@ -197,9 +194,8 @@ export default function ProjectDetailPage() {
                 </div>
               )}
 
-              {/* Documents */}
               {project.documents && project.documents.length > 0 && (
-                <div className="mb-8">
+                <div className="mb-8 w-full">
                   <div className="flex items-center gap-2 mb-3">
                     <Paperclip size={18} className="text-[#8a9df0]" />
                     <h3 className="text-lg font-bold text-slate-800">Documents</h3>
@@ -208,7 +204,7 @@ export default function ProjectDetailPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {project.documents.map((doc: string, i: number) => (
                       <a key={i} href={getImageUrl(doc)||"#"} target="_blank" rel="noopener noreferrer" 
-                        className="flex items-center gap-3 bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-[#8a9df0]/30 hover:bg-white/60 transition-all group">
+                        className="flex items-center gap-3 bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-[#8a9df0]/30 hover:bg-white/60 transition-all group w-full">
                         <div className="w-10 h-10 rounded-xl bg-[#8a9df0]/10 flex items-center justify-center shrink-0">
                           <Download size={18} className="text-[#8a9df0]" />
                         </div>
@@ -222,9 +218,8 @@ export default function ProjectDetailPage() {
                 </div>
               )}
 
-              {/* Project Members */}
-              <div className="border-t border-[#8a9df0]/20 pt-6 mb-8">
-                <div className="flex items-center justify-between mb-4">
+              <div className="border-t border-[#8a9df0]/20 pt-6 mb-8 w-full">
+                <div className="flex items-center justify-between mb-4 w-full">
                   <div className="flex items-center gap-2">
                     <Users size={20} className="text-[#8a9df0]" />
                     <h3 className="text-lg font-bold text-slate-800">Project Members</h3>
@@ -239,18 +234,18 @@ export default function ProjectDetailPage() {
                 </div>
 
                 {isOwner && showSearch && (
-                  <div className="mb-4 bg-white/40 rounded-2xl p-4 border border-[#8a9df0]/20" ref={searchRef}>
-                    <div className="relative">
+                  <div className="mb-4 bg-white/40 rounded-2xl p-4 border border-[#8a9df0]/20 w-full" ref={searchRef}>
+                    <div className="relative w-full">
                       <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 z-10" />
                       <Input value={searchQuery} 
                         onChange={(e) => { setSearchQuery(e.target.value); setShowUserDropdown(true); }} 
                         onFocus={() => setShowUserDropdown(true)} 
                         placeholder="Search by name or email..." 
-                        className="pl-9 pr-8 bg-white/60 border border-white/70 rounded-xl h-10 text-sm" />
+                        className="pl-9 pr-8 bg-white/60 border border-white/70 rounded-xl h-10 text-sm w-full" />
                       {searchQuery && <button onClick={() => { setSearchQuery(""); setShowUserDropdown(false); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><X size={14} /></button>}
                     </div>
                     {showUserDropdown && (
-                      <div className="mt-2 bg-white rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto">
+                      <div className="mt-2 bg-white rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
                         {loadingUsers ? (
                           <div className="flex justify-center py-4">
                             <Loader2 className="h-4 w-4 animate-spin text-[#8a9df0]" />
@@ -275,23 +270,23 @@ export default function ProjectDetailPage() {
                   </div>
                 )}
 
-                <div className="space-y-2">
+                <div className="space-y-2 w-full">
                   {members.map((member: any) => (
-                    <div key={member.id} className="flex items-center justify-between bg-white/40 rounded-2xl p-3 border border-white/60">
-                      <div className="flex items-center gap-3">
+                    <div key={member.id} className="flex items-center justify-between bg-white/40 rounded-2xl p-3 border border-white/60 w-full">
+                      <div className="flex items-center gap-3 min-w-0">
                         {member.user.profileImage ? (
-                          <img src={getImageUrl(member.user.profileImage)} alt="" className="w-9 h-9 rounded-xl object-cover ring-2 ring-white" />
+                          <img src={getImageUrl(member.user.profileImage)} alt="" className="w-9 h-9 rounded-xl object-cover ring-2 ring-white shrink-0" />
                         ) : (
-                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8a9df0]/20 to-[#F995E1]/20 flex items-center justify-center text-[#8a9df0] font-bold text-sm">
+                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8a9df0]/20 to-[#F995E1]/20 flex items-center justify-center text-[#8a9df0] font-bold text-sm shrink-0">
                             {member.user.firstName?.[0]}{member.user.lastName?.[0]}
                           </div>
                         )}
-                        <div>
-                          <p className="font-medium text-sm text-slate-700">{member.user.firstName} {member.user.lastName}</p>
-                          <p className="text-xs text-slate-400">{member.user.email}</p>
+                        <div className="min-w-0">
+                          <p className="font-medium text-sm text-slate-700 truncate">{member.user.firstName} {member.user.lastName}</p>
+                          <p className="text-xs text-slate-400 truncate">{member.user.email}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs">{member.user.role}</Badge>
                         {isOwner && member.user.role !== "OWNER" && (
                           <Button variant="ghost" size="icon" onClick={() => handleRemoveMember(member.userId)} className="text-slate-400 hover:text-red-500 rounded-lg">
@@ -304,9 +299,8 @@ export default function ProjectDetailPage() {
                 </div>
               </div>
 
-              {/* Recent Tasks */}
-              <div className="border-t border-[#8a9df0]/20 pt-6 mb-8">
-                <div className="flex items-center justify-between mb-4">
+              <div className="border-t border-[#8a9df0]/20 pt-6 mb-8 w-full">
+                <div className="flex items-center justify-between mb-4 w-full">
                   <div className="flex items-center gap-2">
                     <Activity size={20} className="text-[#8a9df0]" />
                     <h3 className="text-lg font-bold text-slate-800">Recent Tasks</h3>
@@ -319,32 +313,31 @@ export default function ProjectDetailPage() {
                   </Link>
                 </div>
                 {recentTasks.length === 0 ? (
-                  <div className="text-center py-8 bg-white/30 rounded-2xl">
+                  <div className="text-center py-8 bg-white/30 rounded-2xl w-full">
                     <Activity size={36} className="text-[#8a9df0]/30 mx-auto mb-2" />
                     <p className="text-sm text-slate-400">No tasks yet</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2 w-full">
                     {recentTasks.map((task: any) => (
                       <Link key={task.id} href={`/dashboard/daily-tasks/${task.id}`} 
-                        className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-[#8a9df0]/30 transition-all">
-                        <div className="flex items-center gap-3">
-                          <span className="text-xs font-mono font-bold text-[#8a9df0] bg-[#8a9df0]/10 px-2 py-1 rounded-lg">#{task.taskNumber}</span>
-                          <div>
-                            <p className="font-medium text-sm text-slate-700">{task.title}</p>
-                            <p className="text-xs text-slate-400">{task.user?.firstName} {task.user?.lastName}</p>
+                        className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-[#8a9df0]/30 transition-all w-full">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs font-mono font-bold text-[#8a9df0] bg-[#8a9df0]/10 px-2 py-1 rounded-lg shrink-0">#{task.taskNumber}</span>
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm text-slate-700 truncate">{task.title}</p>
+                            <p className="text-xs text-slate-400 truncate">{task.user?.firstName} {task.user?.lastName}</p>
                           </div>
                         </div>
-                        <Badge className={`text-xs border-0 ${task.status==="DONE"?"bg-green-100 text-green-700":"bg-blue-100 text-blue-700"}`}>{task.status}</Badge>
+                        <Badge className={`text-xs border-0 shrink-0 ${task.status==="DONE"?"bg-green-100 text-green-700":"bg-blue-100 text-blue-700"}`}>{task.status}</Badge>
                       </Link>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Recent Tickets */}
-              <div className="border-t border-[#8a9df0]/20 pt-6 mb-8">
-                <div className="flex items-center justify-between mb-4">
+              <div className="border-t border-[#8a9df0]/20 pt-6 mb-8 w-full">
+                <div className="flex items-center justify-between mb-4 w-full">
                   <div className="flex items-center gap-2">
                     <Ticket size={20} className="text-purple-500" />
                     <h3 className="text-lg font-bold text-slate-800">Recent Tickets</h3>
@@ -357,23 +350,23 @@ export default function ProjectDetailPage() {
                   </Link>
                 </div>
                 {recentTickets.length === 0 ? (
-                  <div className="text-center py-8 bg-white/30 rounded-2xl">
+                  <div className="text-center py-8 bg-white/30 rounded-2xl w-full">
                     <Ticket size={36} className="text-purple-300 mx-auto mb-2" />
                     <p className="text-sm text-slate-400">No tickets yet</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2 w-full">
                     {recentTickets.map((ticket: any) => (
                       <Link key={ticket.id} href={`/dashboard/tickets/${ticket.id}`} 
-                        className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-purple-200 transition-all">
-                        <div className="flex items-center gap-3">
-                          <span className="text-xs font-mono font-bold text-purple-500 bg-purple-50 px-2 py-1 rounded-lg">#{ticket.ticketNumber}</span>
-                          <div>
-                            <p className="font-medium text-sm text-slate-700">{ticket.title}</p>
-                            <p className="text-xs text-slate-400">{ticket.requester?.firstName} {ticket.requester?.lastName}</p>
+                        className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-purple-200 transition-all w-full">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs font-mono font-bold text-purple-500 bg-purple-50 px-2 py-1 rounded-lg shrink-0">#{ticket.ticketNumber}</span>
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm text-slate-700 truncate">{ticket.title}</p>
+                            <p className="text-xs text-slate-400 truncate">{ticket.requester?.firstName} {ticket.requester?.lastName}</p>
                           </div>
                         </div>
-                        <Badge className={`text-xs border-0 ${
+                        <Badge className={`text-xs border-0 shrink-0 ${
                           ticket.status==="PENDING"?"bg-yellow-100 text-yellow-700":
                           ticket.status==="DONE"?"bg-green-100 text-green-700":
                           ticket.status==="IN_PROGRESS"?"bg-orange-100 text-orange-700":
@@ -385,9 +378,8 @@ export default function ProjectDetailPage() {
                 )}
               </div>
 
-              {/* Recent Issues */}
-              <div className="border-t border-[#8a9df0]/20 pt-6">
-                <div className="flex items-center justify-between mb-4">
+              <div className="border-t border-[#8a9df0]/20 pt-6 w-full">
+                <div className="flex items-center justify-between mb-4 w-full">
                   <div className="flex items-center gap-2">
                     <AlertCircle size={20} className="text-red-400" />
                     <h3 className="text-lg font-bold text-slate-800">Recent Issues</h3>
@@ -400,23 +392,23 @@ export default function ProjectDetailPage() {
                   </Link>
                 </div>
                 {recentIssues.length === 0 ? (
-                  <div className="text-center py-8 bg-white/30 rounded-2xl">
+                  <div className="text-center py-8 bg-white/30 rounded-2xl w-full">
                     <AlertCircle size={36} className="text-red-200 mx-auto mb-2" />
                     <p className="text-sm text-slate-400">No issues yet</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2 w-full">
                     {recentIssues.map((issue: any) => (
                       <Link key={issue.id} href={`/dashboard/issues/${issue.id}`} 
-                        className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-red-200 transition-all">
-                        <div className="flex items-center gap-3">
+                        className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border border-white/60 hover:border-red-200 transition-all w-full">
+                        <div className="flex items-center gap-3 min-w-0">
                           <AlertCircle size={16} className="text-red-400 shrink-0" />
-                          <div>
+                          <div className="min-w-0">
                             <p className="font-medium text-sm text-slate-700 truncate max-w-[300px]">{issue.issue}</p>
-                            <p className="text-xs text-slate-400">{issue.user?.firstName} {issue.user?.lastName}</p>
+                            <p className="text-xs text-slate-400 truncate">{issue.user?.firstName} {issue.user?.lastName}</p>
                           </div>
                         </div>
-                        <Badge className={`text-xs border-0 ${
+                        <Badge className={`text-xs border-0 shrink-0 ${
                           issue.status==="OPEN"?"bg-red-100 text-red-700":
                           issue.status==="RESOLVED"?"bg-green-100 text-green-700":
                           "bg-yellow-100 text-yellow-700"
@@ -432,7 +424,6 @@ export default function ProjectDetailPage() {
         </div>
       </div>
 
-      {/* Role Assignment Modal */}
       {showRoleModal && selectedUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowRoleModal(false)} />

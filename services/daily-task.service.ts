@@ -10,16 +10,21 @@ import {
 export const dailyTaskApi = {
   create: async (data: any, files?: File[]): Promise<DailyTask> => {
     const formData = new FormData();
-    Object.entries(data).forEach(([key, value]) => {
+    
+    const { taskNumber, ...restData } = data;
+
+    Object.entries(restData).forEach(([key, value]) => {
       if (Array.isArray(value)) {
-        value.forEach((v) => formData.append(`${key}[]`, v));
+        value.forEach((v) => formData.append(key, v));
       } else if (value !== undefined && value !== null && value !== "") {
         formData.append(key, String(value));
       }
     });
+
     if (files && files.length > 0) {
       files.forEach((file) => formData.append("demo", file));
     }
+    
     const response = await api.post("/daily-tasks", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });

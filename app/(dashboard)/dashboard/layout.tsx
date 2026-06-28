@@ -20,6 +20,7 @@ function getInitialCollapsedState(): boolean {
 
 const tabRoutes: Record<string, string> = {
   Dashboard: "/dashboard",
+  Summary: "/dashboard/summary",
   Projects: "/dashboard/projects",
   "Tasks - All": "/dashboard/daily-tasks",
   "Tasks - New": "/dashboard/daily-tasks/new",
@@ -32,6 +33,7 @@ const tabRoutes: Record<string, string> = {
 };
 
 function getActiveTabFromPath(pathname: string): string {
+  if (pathname.startsWith("/dashboard/summary")) return "Summary";
   if (pathname.startsWith("/dashboard/projects")) return "Projects";
   if (pathname.startsWith("/dashboard/employees")) return "Employees";
   if (pathname.startsWith("/dashboard/team")) return "Team";

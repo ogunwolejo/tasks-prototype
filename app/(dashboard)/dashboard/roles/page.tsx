@@ -11,7 +11,22 @@ import { toast } from "sonner";
 import { withRoleGuard } from "@/components/auth/withRoleGuard";
 import { Plus, Loader2, Tag, Pencil, Trash2, Check, X } from "lucide-react";
 
- function RolesPage() {
+// لیستی از رنگ‌های استخراج شده از تم شما برای اختصاص خودکار به رول‌ها
+const roleColors = [
+  "bg-[#E3D7FF] text-[#5a4e8c] border-[#C8BFF4]",
+  "bg-[#C0DAFD] text-[#4a6fa5] border-[#A3C6F9]",
+  "bg-[#C5F2D0] text-[#3d7a4a] border-[#A3E4B8]",
+  "bg-[#FDF0C8] text-[#8a7430] border-[#F9E4A0]",
+  "bg-[#FDD4D4] text-[#8c3d3d] border-[#F9B0B0]",
+  "bg-[#F995E1]/20 text-[#c73e8d] border-[#F995E1]/30",
+  "bg-[#FDE0C8] text-[#8c5a30] border-[#F9C8A0]",
+  "bg-[#E8E8E8] text-[#5c5c5c] border-[#D0D0D0]",
+];
+
+const inputCls =
+  "bg-white/60 border border-white/70 rounded-xl h-11 text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 focus-visible:border-[#8a9df0]/50 transition-all placeholder:text-slate-300 w-full";
+
+function RolesPage() {
   const { user } = useUserStore();
 
   const [roles, setRoles] = useState<TechnicalRole[]>([]);
@@ -119,129 +134,139 @@ import { Plus, Loader2, Tag, Pencil, Trash2, Check, X } from "lucide-react";
   return (
     <div className="flex flex-col h-full w-full overflow-hidden">
       <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
-        <div className="w-full">
-          <div className="mb-8">
+        <div className="w-full space-y-6 px-4 sm:px-6 lg:px-8 py-4">
+          <div>
             <h2 className="text-2xl font-bold text-slate-800">Technical Roles</h2>
-            <p className="text-sm text-slate-500 mt-1">Define roles for your team.</p>
+            <p className="text-sm text-slate-400 mt-1">Define roles for your team.</p>
           </div>
 
-          {user?.role === "OWNER" && (
-            <form onSubmit={handleCreate} className="flex gap-3 mb-8 w-full">
-              <Input
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder="e.g., frontend"
-                className="bg-white/50 border-white/60 rounded-xl h-12 flex-1"
-              />
+          <div className="bg-white/40 backdrop-blur-sm rounded-3xl p-4 sm:p-6 border border-white/60 w-full space-y-5 shadow-sm">
+            {user?.role === "OWNER" && (
+              <form onSubmit={handleCreate} className="flex gap-3 w-full">
+                <Input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="e.g., Frontend Developer"
+                  className={inputCls}
+                />
 
-              <Button
-                type="submit"
-                disabled={creating || !newName.trim()}
-                className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] text-white rounded-xl px-6 shrink-0"
-              >
-                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus size={18} />}
-              </Button>
-            </form>
-          )}
-
-          {loading ? (
-            <div className="flex justify-center py-12 w-full">
-              <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
-            </div>
-          ) : roles.length === 0 ? (
-            <div className="bg-white/40 rounded-3xl p-12 text-center w-full">
-              <Tag className="h-16 w-16 text-[#8a9df0]/50 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold">No roles</h3>
-            </div>
-          ) : (
-            <div className="space-y-3 w-full">
-              {roles.map((r) => (
-                <div
-                  key={r.id}
-                  className="flex items-center justify-between bg-white/40 rounded-2xl p-4 border w-full"
+                <Button
+                  type="submit"
+                  disabled={creating || !newName.trim()}
+                  className="bg-gradient-to-r from-[#8a9df0] via-[#a78bfa] to-[#F995E1] text-white rounded-xl px-6 h-11 shrink-0 shadow-md hover:shadow-lg hover:opacity-95 transition-all"
                 >
-                  {editingId === r.id ? (
-                    <div className="flex items-center gap-3 flex-1 w-full">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/20 flex items-center justify-center text-[#8a9df0] font-bold shrink-0">
-                        {editingName[0]?.toUpperCase() || r.name[0]?.toUpperCase()}
-                      </div>
-                      <Input
-                        value={editingName}
-                        onChange={(e) => setEditingName(e.target.value)}
-                        className="bg-white/50 border-white/60 rounded-xl h-10 flex-1"
-                        autoFocus
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") handleUpdate(r.id);
-                          if (e.key === "Escape") handleCancelEdit();
-                        }}
-                        disabled={updating}
-                      />
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => handleUpdate(r.id)}
-                        disabled={updating || !editingName.trim()}
-                        className="text-green-600 hover:bg-green-50 rounded-xl shrink-0"
-                      >
-                        {updating ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={handleCancelEdit}
-                        disabled={updating}
-                        className="text-slate-400 hover:bg-slate-100 rounded-xl shrink-0"
-                      >
-                        <X size={16} />
-                      </Button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/20 flex items-center justify-center text-[#8a9df0] font-bold shrink-0">
-                          {r.name[0]?.toUpperCase()}
-                        </div>
-                        <span className="font-medium text-slate-800 capitalize truncate">{r.name}</span>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0">Role</Badge>
-                        {user?.role === "OWNER" && (
-                          <div className="flex items-center ml-2">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => handleStartEdit(r)}
-                              className="text-slate-400 hover:text-[#8a9df0] hover:bg-[#8a9df0]/10 rounded-xl"
-                            >
-                              <Pencil size={14} />
-                            </Button>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => handleDelete(r.id, r.name)}
-                              disabled={deletingId === r.id}
-                              className="text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl"
-                            >
-                              {deletingId === r.id ? (
-                                <Loader2 size={14} className="animate-spin" />
-                              ) : (
-                                <Trash2 size={14} />
-                              )}
-                            </Button>
+                  {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus size={18} />}
+                  <span className="hidden sm:inline ml-2 text-sm">Add Role</span>
+                </Button>
+              </form>
+            )}
+
+            {loading ? (
+              <div className="flex justify-center py-12 w-full">
+                <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
+              </div>
+            ) : roles.length === 0 ? (
+              <div className="flex flex-col items-center py-12 text-slate-400">
+                <Tag size={40} className="text-[#a78bfa] mb-3 opacity-60" />
+                <p className="text-sm">No roles found</p>
+              </div>
+            ) : (
+              <div className="space-y-3 w-full mt-4">
+                {roles.map((r, index) => {
+                  const colorClass = roleColors[index % roleColors.length];
+                  
+                  return (
+                    <div
+                      key={r.id}
+                      className="flex items-center justify-between bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:shadow-sm transition-all w-full"
+                    >
+                      {editingId === r.id ? (
+                        <div className="flex items-center gap-3 flex-1 w-full">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0 border ${colorClass}`}>
+                            {editingName[0]?.toUpperCase() || r.name[0]?.toUpperCase()}
                           </div>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+                          <Input
+                            value={editingName}
+                            onChange={(e) => setEditingName(e.target.value)}
+                            className={inputCls}
+                            autoFocus
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") handleUpdate(r.id);
+                              if (e.key === "Escape") handleCancelEdit();
+                            }}
+                            disabled={updating}
+                          />
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => handleUpdate(r.id)}
+                            disabled={updating || !editingName.trim()}
+                            className="text-[#3d7a4a] hover:bg-[#C5F2D0]/50 rounded-xl shrink-0 transition-colors"
+                          >
+                            {updating ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={handleCancelEdit}
+                            disabled={updating}
+                            className="text-slate-400 hover:bg-slate-100 rounded-xl shrink-0 transition-colors"
+                          >
+                            <X size={16} />
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0 border shadow-sm ${colorClass}`}>
+                              {r.name[0]?.toUpperCase()}
+                            </div>
+                            <span className="font-medium text-sm text-slate-800 capitalize truncate">{r.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Badge className={`border text-[11px] py-1 px-2.5 ${colorClass}`}>
+                              Role
+                            </Badge>
+                            {user?.role === "OWNER" && (
+                              <div className="flex items-center ml-1">
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  onClick={() => handleStartEdit(r)}
+                                  className="text-slate-400 hover:text-[#8a9df0] hover:bg-[#8a9df0]/10 rounded-xl transition-colors h-8 w-8"
+                                >
+                                  <Pencil size={14} />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  onClick={() => handleDelete(r.id, r.name)}
+                                  disabled={deletingId === r.id}
+                                  className="text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors h-8 w-8"
+                                >
+                                  {deletingId === r.id ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                  ) : (
+                                    <Trash2 size={14} />
+                                  )}
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
 export default withRoleGuard(RolesPage, {
   allowedRoles: ["OWNER"],
 });

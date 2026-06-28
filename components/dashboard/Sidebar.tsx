@@ -11,6 +11,7 @@ import {
   Tag,
   User,
   Settings,
+  FileText,
 } from "lucide-react";
 import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,7 @@ export function Sidebar({
   }, [user]);
 
   const navItems = [
-    { 
+     { 
       icon: <LayoutDashboard size={20} />, 
       label: "Dashboard", 
       tab: "Dashboard",
@@ -95,6 +96,16 @@ export function Sidebar({
       hoverColor: "hover:bg-[#8a9df0]/10 hover:text-[#8a9df0]",
       iconColor: "text-[#8a9df0]",
     },
+    ...(isOwner ? [
+      { 
+        icon: <FileText size={20} />, 
+        label: "Summary", 
+        tab: "Summary",
+        activeColor: "from-violet-100/50 to-purple-100/50 text-violet-600 border-violet-200",
+        hoverColor: "hover:bg-violet-50 hover:text-violet-600",
+        iconColor: "text-violet-500",
+      },
+    ] : []),
     { 
       icon: <FolderKanban size={20} />, 
       label: "Projects", 

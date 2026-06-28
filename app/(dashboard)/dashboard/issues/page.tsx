@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { dailyIssueApi } from "@/services/daily-issue.service";
 import { DailyIssue } from "@/types/daily-issue.types";
 import { toast } from "sonner";
-import { Plus, AlertCircle, Loader2, CheckCircle2, ShieldAlert, Ban, Clock } from "lucide-react";
+import { Plus, AlertTriangle, Loader2, CheckCircle2, Ban, Clock, MapPin, Sparkles } from "lucide-react";
 
 export default function IssuesPage() {
   const [issues, setIssues] = useState<DailyIssue[]>([]);
@@ -31,9 +31,9 @@ export default function IssuesPage() {
 
   const getStatusBadge = (status: string) => {
     const config: Record<string, { icon: any; className: string }> = {
-      OPEN: { icon: AlertCircle, className: "bg-red-100 text-red-700" },
+      OPEN: { icon: AlertTriangle, className: "bg-orange-100 text-orange-700" },
       RESOLVED: { icon: CheckCircle2, className: "bg-green-100 text-green-700" },
-      BLOCKED: { icon: Ban, className: "bg-yellow-100 text-yellow-700" },
+      BLOCKED: { icon: Ban, className: "bg-red-100 text-red-700" },
     };
     const item = config[status] || config.OPEN;
     const Icon = item.icon;
@@ -47,55 +47,87 @@ export default function IssuesPage() {
   return (
     <div className="flex flex-col h-full w-full overflow-hidden">
       <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
-        <div className="w-full space-y-8">
-          
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full">
+        <div className="w-full">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 w-full">
             <div>
-              <h2 className="text-2xl font-bold text-slate-800">Daily Issues</h2>
-              <p className="text-sm text-slate-400 mt-1">Track and manage daily issues.</p>
+              <h2 className="text-2xl font-bold text-foreground">Daily Issues</h2>
+              <p className="text-sm text-muted-foreground mt-1">Track and manage daily issues.</p>
             </div>
             <Link href="/dashboard/issues/new">
-              <Button className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] hover:opacity-90 text-white rounded-xl shadow-lg h-10 text-sm gap-2">
-                <Plus className="h-4 w-4" />New Issue
+              <Button className="bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-400 hover:opacity-90 text-white rounded-xl shadow-lg shadow-orange-300/50 transition-all duration-300 hover:shadow-xl hover:shadow-orange-300/70 hover:-translate-y-0.5">
+                <Plus className="mr-2 h-4 w-4" />New Issue
               </Button>
             </Link>
           </div>
 
           {loading ? (
             <div className="flex items-center justify-center h-64 w-full">
-              <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
+              <div className="w-10 h-10 border-4 border-orange-400 border-t-yellow-400 rounded-full animate-spin" />
             </div>
           ) : issues.length === 0 ? (
-            <div className="bg-white/40 rounded-3xl p-12 text-center w-full">
-              <ShieldAlert className="h-16 w-16 text-[#8a9df0]/50 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-slate-700">No issues found</h3>
-              <p className="text-sm text-slate-400 mt-1">Create your first issue to get started</p>
+            <div className="bg-gradient-to-br from-orange-400/5 via-amber-400/10 to-yellow-400/5 rounded-3xl p-12 text-center flex flex-col items-center border-2 border-dashed border-orange-400/30 w-full">
+              <div className="p-4 bg-gradient-to-br from-orange-400/20 to-yellow-400/20 rounded-2xl mb-4">
+                <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-orange-400/30 to-yellow-400/30 flex items-center justify-center">
+                  <AlertTriangle className="h-8 w-8 text-orange-500" />
+                </div>
+              </div>
+              <h3 className="text-lg font-semibold text-foreground">No issues found</h3>
+              <p className="text-muted-foreground mb-6">Get started by creating a new issue.</p>
+              <Link href="/dashboard/issues/new">
+                <Button className="bg-gradient-to-r from-orange-400 to-amber-400 text-white rounded-xl shadow-md shadow-orange-300/50">Create Issue</Button>
+              </Link>
             </div>
           ) : (
-            <div className="grid gap-5 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
               {issues.map((issue) => (
                 <Link key={issue.id} href={`/dashboard/issues/${issue.id}`} className="w-full">
-                  <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border-2 border-white/60 hover:border-[#8a9df0]/30 hover:bg-white/70 transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 w-full">
-                    <div className="flex items-start justify-between gap-4 w-full">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-slate-800 truncate text-base mb-1">{issue.issue}</p>
-                        <div className="flex items-center gap-4 mt-2 flex-wrap">
-                          <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                            <Clock size={12} />
-                            {new Date(issue.createdAt).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })}
+                  <div className="group relative bg-gradient-to-br from-white/70 via-white/50 to-orange-50/20 backdrop-blur-xl rounded-3xl p-6 border-2 border-white/60 hover:border-orange-400/40 transition-all duration-300 cursor-pointer h-full flex flex-col overflow-hidden hover:shadow-2xl hover:shadow-orange-200/50 hover:-translate-y-1 w-full">
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-400 rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                    <div className="flex items-start gap-3 mb-4 w-full">
+                      <div className="w-12 h-12 rounded-2xl border-2 border-white/90 shadow-lg overflow-hidden bg-gradient-to-br from-orange-400/30 via-amber-400/30 to-yellow-400/30 shrink-0 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-orange-300/50 transition-all duration-300 flex items-center justify-center">
+                        <AlertTriangle className="h-6 w-6 text-orange-600" />
+                      </div>
+
+                      <div className="flex-1 min-w-0 pt-0.5">
+                        <h3 className="text-base font-bold text-foreground group-hover:text-orange-600 transition-colors line-clamp-2">
+                          {issue.issue}
+                        </h3>
+                      </div>
+
+                      {getStatusBadge(issue.status)}
+                    </div>
+
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-3">
+                        <span className="flex items-center gap-1.5">
+                          <Clock size={12} />
+                          {new Date(issue.createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                        {issue.location && (
+                          <span className="flex items-center gap-1.5">
+                            <MapPin size={12} />
+                            {issue.location}
                           </span>
-                          {issue.location && (
-                            <span className="text-xs text-slate-400 truncate">📍 {issue.location}</span>
-                          )}
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-orange-400/20 flex items-center justify-between w-full">
+                      <div className="flex items-center gap-1.5 bg-orange-400/10 px-3 py-1.5 rounded-full">
+                        <AlertTriangle size={14} className="text-orange-500" />
+                        <span className="text-orange-600 font-semibold text-xs">Issue #{issue.id.slice(0, 8)}</span>
+                      </div>
+                      {issue.status === "RESOLVED" && (
+                        <div className="flex items-center gap-1.5 bg-green-400/10 px-3 py-1.5 rounded-full">
+                          <CheckCircle2 size={14} className="text-green-500" />
+                          <span className="text-green-600 font-semibold text-xs">Resolved</span>
                         </div>
-                      </div>
-                      <div className="shrink-0">
-                        {getStatusBadge(issue.status)}
-                      </div>
+                      )}
                     </div>
                   </div>
                 </Link>

@@ -87,7 +87,6 @@
       "calt" 1;
   }
 
-  /* 👇 اینو اضافه کن - اسکرول مخفی برای کل سایت */
   html, body {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE/Edge */

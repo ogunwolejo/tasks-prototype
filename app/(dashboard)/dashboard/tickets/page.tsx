@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { 
   Plus, Ticket, Loader2, Clock, User, AlertCircle, 
   CheckCircle2, PlayCircle, PauseCircle, XCircle, 
-  ShieldAlert, ArrowRight, FolderKanban, Flag
+  ArrowRight, FolderKanban, Flag, Sparkles 
 } from "lucide-react";
 
 const statusConfig: Record<string, { icon: any; className: string; label: string }> = {
@@ -89,19 +89,18 @@ export default function TicketsPage() {
   return (
     <div className="flex flex-col h-full w-full overflow-hidden">
       <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full">
-        <div className="w-full space-y-8">
-          
+        <div className="w-full">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 w-full">
             <div>
-              <h2 className="text-2xl font-bold text-slate-800">{getFilterTitle()}</h2>
-              <p className="text-sm text-slate-400 mt-1">
+              <h2 className="text-2xl font-bold text-foreground">{getFilterTitle()}</h2>
+              <p className="text-sm text-muted-foreground mt-1">
                 {statusFilter ? `Filtered by status: ${statusFilter.replace(/_/g, " ")}` : "Track and manage support tickets."}
               </p>
             </div>
             {(user?.role === "SUPPORTER" || user?.role === "OWNER") && (
               <Link href="/dashboard/tickets/new">
-                <Button className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] hover:opacity-90 text-white rounded-xl shadow-lg h-10 text-sm gap-2">
-                  <Plus className="h-4 w-4" />New Ticket
+                <Button className="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 hover:opacity-90 text-white rounded-xl shadow-lg shadow-sky-300/50 transition-all duration-300 hover:shadow-xl hover:shadow-sky-300/70 hover:-translate-y-0.5">
+                  <Plus className="mr-2 h-4 w-4" />New Ticket
                 </Button>
               </Link>
             )}
@@ -109,22 +108,29 @@ export default function TicketsPage() {
 
           {loading ? (
             <div className="flex items-center justify-center h-64 w-full">
-              <Loader2 className="h-8 w-8 animate-spin text-[#8a9df0]" />
+              <div className="w-10 h-10 border-4 border-sky-400 border-t-indigo-400 rounded-full animate-spin" />
             </div>
           ) : tickets.length === 0 ? (
-            <div className="bg-white/40 backdrop-blur-sm rounded-3xl p-12 text-center border border-white/50 w-full">
-              <div className="p-4 bg-gradient-to-br from-[#8a9df0]/20 to-[#F995E1]/20 rounded-2xl inline-block mb-4">
-                <Ticket className="h-12 w-12 text-[#8a9df0]" />
+            <div className="bg-gradient-to-br from-sky-400/5 via-blue-400/10 to-indigo-400/5 rounded-3xl p-12 text-center flex flex-col items-center border-2 border-dashed border-sky-400/30 w-full">
+              <div className="p-4 bg-gradient-to-br from-sky-400/20 to-indigo-400/20 rounded-2xl mb-4">
+                <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-sky-400/30 to-indigo-400/30 flex items-center justify-center">
+                  <Ticket className="h-8 w-8 text-sky-500" />
+                </div>
               </div>
-              <h3 className="text-lg font-semibold text-slate-700">
+              <h3 className="text-lg font-semibold text-foreground">
                 {statusFilter ? `No ${statusFilter.replace(/_/g, " ")} tickets` : "No tickets found"}
               </h3>
-              <p className="text-sm text-slate-400 mt-1">
-                {statusFilter ? "Try another filter." : "Create a new ticket to get started"}
+              <p className="text-muted-foreground mb-6">
+                {statusFilter ? "Try another filter." : "Get started by creating a new ticket."}
               </p>
+              {(user?.role === "SUPPORTER" || user?.role === "OWNER") && (
+                <Link href="/dashboard/tickets/new">
+                  <Button className="bg-gradient-to-r from-sky-400 to-blue-400 text-white rounded-xl shadow-md shadow-sky-300/50">Create Ticket</Button>
+                </Link>
+              )}
             </div>
           ) : (
-            <div className="grid gap-5 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
               {tickets.map((ticket) => {
                 const status = statusConfig[ticket.status] || statusConfig.PENDING;
                 const StatusIcon = status.icon;
@@ -134,64 +140,74 @@ export default function TicketsPage() {
 
                 return (
                   <Link key={ticket.id} href={`/dashboard/tickets/${ticket.id}`} className="w-full">
-                    <div className="group bg-white/50 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border-2 border-white/60 hover:border-[#8a9df0]/30 hover:bg-white/70 transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 w-full">
-                      <div className="flex items-start justify-between gap-4 w-full">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-3 flex-wrap">
-                            <span className="text-xs font-mono font-bold text-[#8a9df0] bg-[#8a9df0]/10 px-2.5 py-1 rounded-lg shrink-0">
+                    <div className="group relative bg-gradient-to-br from-white/70 via-white/50 to-sky-50/20 backdrop-blur-xl rounded-3xl p-6 border-2 border-white/60 hover:border-sky-400/40 transition-all duration-300 cursor-pointer h-full flex flex-col overflow-hidden hover:shadow-2xl hover:shadow-sky-200/50 hover:-translate-y-1 w-full">
+                      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                      <div className="flex items-start gap-3 mb-4 w-full">
+                        <div className="w-12 h-12 rounded-2xl border-2 border-white/90 shadow-lg overflow-hidden bg-gradient-to-br from-sky-400/30 via-blue-400/30 to-indigo-400/30 shrink-0 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-sky-300/50 transition-all duration-300 flex items-center justify-center">
+                          <Ticket className="h-6 w-6 text-sky-600" />
+                        </div>
+
+                        <div className="flex-1 min-w-0 pt-0.5">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span className="text-xs font-mono font-bold text-sky-600 bg-sky-100 px-2 py-0.5 rounded-lg">
                               #{ticket.ticketNumber}
                             </span>
                             <Badge className={`${type.className} border-0 text-xs font-medium`}>
                               {ticket.type.replace(/_/g, " ")}
                             </Badge>
-                            <div className="flex items-center gap-1">
-                              <PriorityIcon size={14} className={priority.className} />
-                              <span className="text-xs text-slate-500">{ticket.priority}</span>
-                            </div>
                           </div>
-                          
-                          <p className="font-semibold text-slate-800 mb-3 group-hover:text-[#8a9df0] transition-colors text-base truncate">
+                          <h3 className="text-base font-bold text-foreground group-hover:text-sky-600 transition-colors truncate">
                             {ticket.title}
-                          </p>
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <PriorityIcon size={14} className={priority.className} />
+                        </div>
+                      </div>
+
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-3">
+                          <span className="flex items-center gap-1.5">
+                            <Clock size={12} />
+                            {new Date(ticket.createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })}
+                          </span>
                           
-                          <div className="flex items-center gap-4 flex-wrap">
-                            <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                              <Clock size={12} />
-                              {new Date(ticket.createdAt).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              })}
+                          {ticket.requester && (
+                            <span className="flex items-center gap-1.5">
+                              <User size={12} />
+                              {ticket.requester.firstName} {ticket.requester.lastName}
                             </span>
-                            
-                            {ticket.requester && (
-                              <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                                <User size={12} />
-                                {ticket.requester.firstName} {ticket.requester.lastName}
-                              </span>
-                            )}
-                            
-                            {ticket.assignee && (
-                              <span className="text-xs text-[#8a9df0] flex items-center gap-1.5 bg-[#8a9df0]/5 px-2 py-1 rounded-full">
-                                <User size={12} />
+                          )}
+                          
+                          {ticket.project && (
+                            <span className="flex items-center gap-1.5">
+                              <FolderKanban size={12} />
+                              {ticket.project.name}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-sky-400/20 flex items-center justify-between w-full">
+                        <Badge className={`${status.className} border px-3 py-1.5 gap-1.5 text-xs font-medium shadow-sm`}>
+                          <StatusIcon size={13} />{status.label}
+                        </Badge>
+                        
+                        <div className="flex items-center gap-2">
+                          {ticket.assignee && (
+                            <div className="flex items-center gap-1.5 bg-sky-400/10 px-3 py-1.5 rounded-full">
+                              <User size={14} className="text-sky-500" />
+                              <span className="text-sky-600 font-semibold text-xs">
                                 {ticket.assignee.firstName} {ticket.assignee.lastName}
                               </span>
-                            )}
-
-                            {ticket.project && (
-                              <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                                <FolderKanban size={12} />
-                                {ticket.project.name}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex flex-col items-end gap-3 shrink-0">
-                          <Badge className={`${status.className} border px-3 py-1.5 gap-1.5 text-xs font-medium shadow-sm`}>
-                            <StatusIcon size={13} />{status.label}
-                          </Badge>
-                          <ArrowRight size={14} className="text-slate-300 group-hover:text-[#8a9df0] group-hover:translate-x-1 transition-all" />
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

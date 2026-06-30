@@ -15,10 +15,11 @@ import {
 
 export default function SessionsPage() {
   const router = useRouter();
-  const { user } = useUserStore();
+  const { user, clearUser } = useUserStore();
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [revoking, setRevoking] = useState<string | null>(null);
+  const [revokingAll, setRevokingAll] = useState(false);
 
   useEffect(() => { fetchSessions(); }, []);
 
@@ -34,17 +35,65 @@ export default function SessionsPage() {
     }
   };
 
-  const handleRevoke = async (sessionId: string) => {
-    if (!confirm("Are you sure you want to revoke this session? The device will be logged out.")) return;
+const handleRevoke = async (sessionId: string, isCurrent: boolean) => {
+    const message = isCurrent
+      ? "This is your current session. Revoking it will log you out from this device too. Continue?"
+      : "Are you sure you want to revoke this session? The device will be logged out.";
+    
+    if (!confirm(message)) return;
+    
     try {
       setRevoking(sessionId);
       await authApi.revokeSession(sessionId);
-      toast.success("Session revoked successfully");
-      fetchSessions();
+      
+      if (isCurrent) {
+        // اول cookie ها و localStorage رو پاک کن
+        clearUser();
+        document.cookie.split(";").forEach((c) => {
+          document.cookie = c
+            .replace(/^ +/, "")
+            .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+        });
+        toast.success("Session revoked. Redirecting to login...");
+        // با تاخیر redirect کن
+        setTimeout(() => {
+          window.location.href = "/auth/login";
+        }, 500);
+      } else {
+        toast.success("Session revoked successfully");
+        fetchSessions();
+      }
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Failed to revoke session");
     } finally {
       setRevoking(null);
+    }
+  };
+
+ const handleRevokeAll = async () => {
+    if (!confirm("Are you sure you want to revoke ALL sessions? You will be logged out from all devices.")) return;
+    
+    try {
+      setRevokingAll(true);
+      for (const session of sessions) {
+        try {
+          await authApi.revokeSession(session.id);
+        } catch {}
+      }
+      clearUser();
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c
+          .replace(/^ +/, "")
+          .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+      toast.success("All sessions revoked. Redirecting to login...");
+      setTimeout(() => {
+        window.location.href = "/auth/login";
+      }, 500);
+    } catch (error: any) {
+      toast.error("Failed to revoke all sessions");
+    } finally {
+      setRevokingAll(false);
     }
   };
 
@@ -110,14 +159,32 @@ export default function SessionsPage() {
           </div>
 
           <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/30 rounded-xl text-[#8a9df0] shrink-0">
-                <Shield size={18} />
+            <div className="flex items-center justify-between gap-3 mb-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-gradient-to-br from-[#8a9df0]/20 to-[#E3D7FF]/30 rounded-xl text-[#8a9df0] shrink-0">
+                  <Shield size={18} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800">Active Sessions</h3>
+                  <p className="text-xs text-slate-400">These are the devices currently logged into your account.</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-bold text-slate-800">Active Sessions</h3>
-                <p className="text-xs text-slate-400">These are the devices currently logged into your account.</p>
-              </div>
+              {sessions.length > 1 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRevokeAll}
+                  disabled={revokingAll}
+                  className="text-red-500 border-red-200 hover:bg-red-50 rounded-xl h-8 text-xs gap-1.5 shrink-0"
+                >
+                  {revokingAll ? (
+                    <Loader2 size={12} className="animate-spin" />
+                  ) : (
+                    <LogOut size={12} />
+                  )}
+                  Logout All
+                </Button>
+              )}
             </div>
 
             {loading ? (
@@ -178,24 +245,20 @@ export default function SessionsPage() {
                           </span>
                         </td>
                         <td className="py-4 px-4 text-right">
-                          {session.isCurrent ? (
-                            <Badge className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs">This device</Badge>
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleRevoke(session.id)}
-                              disabled={revoking === session.id}
-                              className="text-red-500 hover:text-red-600 hover:bg-red-50 rounded-xl h-8 text-xs gap-1"
-                            >
-                              {revoking === session.id ? (
-                                <Loader2 size={12} className="animate-spin" />
-                              ) : (
-                                <Trash2 size={12} />
-                              )}
-                              Revoke
-                            </Button>
-                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRevoke(session.id, session.isCurrent)}
+                            disabled={revoking === session.id}
+                            className="text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl h-8 w-8 p-0"
+                            title={session.isCurrent ? "Revoke current session" : "Revoke this session"}
+                          >
+                            {revoking === session.id ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
+                          </Button>
                         </td>
                       </tr>
                     ))}
@@ -214,8 +277,8 @@ export default function SessionsPage() {
                 <h4 className="text-sm font-semibold text-amber-800">Session Management</h4>
                 <p className="text-xs text-amber-600 mt-1">
                   You are currently logged in on {sessions.length} device(s). 
-                  Revoking a session will immediately log out that device. 
-                  Your current session cannot be revoked.
+                  Click the trash icon to revoke any session. 
+                  Revoking your current session will log you out from this device.
                 </p>
               </div>
             </div>

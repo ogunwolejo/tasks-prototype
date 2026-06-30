@@ -95,15 +95,26 @@ function CustomCalendar({
   iconColor?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [viewDate, setViewDate] = useState(() => value ? new Date(value) : new Date());
+  const [viewDate, setViewDate] = useState(() => {
+    if (value) {
+      const [y, m, d] = value.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    return new Date();
+  });
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const inputRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
 
-  const today = new Date();
-
   useEffect(() => { setMounted(true); }, []);
+
+  useEffect(() => {
+    if (value) {
+      const [y, m, d] = value.split('-').map(Number);
+      setViewDate(new Date(y, m - 1, d));
+    }
+  }, [value]);
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -111,7 +122,11 @@ function CustomCalendar({
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDayOfMonth = new Date(year, month, 1).getDay();
-  const selectedDate = value ? new Date(value) : null;
+  
+  const selectedDate = value ? (() => {
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  })() : null;
 
   const updatePosition = () => {
     if (inputRef.current) {
@@ -161,7 +176,8 @@ function CustomCalendar({
 
   const handleDateSelect = (day: number) => {
     const selected = new Date(year, month, day);
-    onChange(selected.toISOString().split('T')[0]);
+    const formatted = `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}-${String(selected.getDate()).padStart(2, '0')}`;
+    onChange(formatted);
     setIsOpen(false);
   };
 
@@ -179,8 +195,19 @@ function CustomCalendar({
     );
   }
 
-  function isSelected(day: number) { return selectedDate?.getFullYear() === year && selectedDate?.getMonth() === month && selectedDate?.getDate() === day; }
-  function isToday(day: number) { return today.getFullYear() === year && today.getMonth() === month && today.getDate() === day; }
+  function isSelected(day: number) { 
+    if (!selectedDate) return false;
+    return selectedDate.getFullYear() === year && 
+           selectedDate.getMonth() === month && 
+           selectedDate.getDate() === day; 
+  }
+  
+  function isToday(day: number) { 
+    const today = new Date();
+    return today.getFullYear() === year && 
+           today.getMonth() === month && 
+           today.getDate() === day; 
+  }
 
   const calendar = (
     <div ref={calendarRef} style={dropdownStyle} className="bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-2xl p-4">
@@ -193,7 +220,13 @@ function CustomCalendar({
       <div className="grid grid-cols-7 gap-1">{days}</div>
       <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between">
         <button type="button" onClick={() => { onChange(""); setIsOpen(false); }} className="text-xs text-slate-400 hover:text-slate-600 transition-colors">Clear</button>
-        <button type="button" onClick={() => { onChange(today.toISOString().split('T')[0]); setViewDate(today); setIsOpen(false); }} className="text-xs text-[#8a9df0] hover:text-[#7b8fe0] font-medium transition-colors">Today</button>
+        <button type="button" onClick={() => {
+          const today = new Date();
+          const formatted = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          onChange(formatted);
+          setViewDate(new Date(today.getFullYear(), today.getMonth(), 1));
+          setIsOpen(false);
+        }} className="text-xs text-[#8a9df0] hover:text-[#7b8fe0] font-medium transition-colors">Today</button>
       </div>
     </div>
   );
@@ -201,9 +234,28 @@ function CustomCalendar({
   return (
     <div ref={inputRef} className="relative w-full">
       <div className="relative w-full">
-        <Input value={value} readOnly placeholder="Select date" disabled={disabled} onClick={() => !disabled && setIsOpen(!isOpen)} className={`${inputCls} pl-9 pr-10 cursor-pointer w-full`} />
+        <Input 
+          value={value} 
+          readOnly 
+          placeholder="Select date" 
+          disabled={disabled} 
+          onClick={() => !disabled && setIsOpen(!isOpen)} 
+          className={`${inputCls} pl-9 pr-10 cursor-pointer w-full`} 
+        />
         <Calendar size={15} className={`absolute left-3 top-1/2 -translate-y-1/2 ${iconColor} pointer-events-none`} />
-        {value && <button type="button" onClick={(e) => { e.stopPropagation(); onChange(""); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">×</button>}
+        {value && (
+          <button 
+            type="button" 
+            onClick={(e) => { e.stopPropagation(); onChange(""); }} 
+            className="absolute right-9 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            ×
+          </button>
+        )}
+        <ChevronDown 
+          size={14} 
+          className={`absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none transition-transform ${isOpen ? "rotate-180" : ""}`} 
+        />
       </div>
       {isOpen && mounted && createPortal(calendar, document.body)}
     </div>
@@ -259,23 +311,25 @@ function SummaryPage() {
   };
 
   const toggleUser = (u: any) => {
-  setSelectedUsers(prev =>
-    prev.find(x => x.id === u.id)
-      ? prev.filter(x => x.id !== u.id)
-      : [...prev, u]
-  );
-  setPage(1);
-  setShowUserDropdown(false);
-};
+    setSelectedUsers(prev =>
+      prev.find(x => x.id === u.id)
+        ? prev.filter(x => x.id !== u.id)
+        : [...prev, u]
+    );
+    setPage(1);
+    setShowUserDropdown(false);
+  };
+
   const toggleProject = (p: any) => {
-  setSelectedProjects(prev =>
-    prev.find(x => x.id === p.id)
-      ? prev.filter(x => x.id !== p.id)
-      : [...prev, p]
-  );
-  setPage(1);
-  setShowProjectDropdown(false);
-};
+    setSelectedProjects(prev =>
+      prev.find(x => x.id === p.id)
+        ? prev.filter(x => x.id !== p.id)
+        : [...prev, p]
+    );
+    setPage(1);
+    setShowProjectDropdown(false);
+  };
+
   const toggleStatus = (status: string, type: "task" | "ticket" | "issue") => {
     if (type === "task") setSelectedTaskStatuses(prev => prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]);
     else if (type === "ticket") setSelectedTicketStatuses(prev => prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]);
@@ -320,7 +374,15 @@ function SummaryPage() {
                   {showUserDropdown && (
                     <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                       {filteredUsers.map(u => (
-                        <button key={u.id} type="button" onClick={() => toggleUser(u)} className={`w-full text-left px-3 py-2 text-sm hover:bg-[#E3D7FF]/30 border-b border-slate-100 last:border-0 transition-colors ${selectedUsers.find(x => x.id === u.id) ? "bg-[#8a9df0]/10 text-[#8a9df0] font-medium" : ""}`}>
+                        <button 
+                          key={u.id} 
+                          type="button" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleUser(u);
+                          }} 
+                          className={`w-full text-left px-3 py-2 text-sm hover:bg-[#E3D7FF]/30 border-b border-slate-100 last:border-0 transition-colors ${selectedUsers.find(x => x.id === u.id) ? "bg-[#8a9df0]/10 text-[#8a9df0] font-medium" : ""}`}
+                        >
                           {u.firstName} {u.lastName} <span className="text-slate-400 text-xs ml-1">({u.email})</span>
                         </button>
                       ))}
@@ -330,7 +392,16 @@ function SummaryPage() {
                 {selectedUsers.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {selectedUsers.map(u => (
-                      <Badge key={u.id} className="bg-[#8a9df0]/15 text-[#8a9df0] border border-[#8a9df0]/20 gap-1.5 text-xs py-1 px-2.5">{u.firstName} {u.lastName}<X size={10} className="cursor-pointer hover:text-red-500 transition-colors" onClick={() => toggleUser(u)} /></Badge>
+                      <div key={u.id} className="flex items-center gap-1 bg-[#8a9df0]/15 text-[#8a9df0] border border-[#8a9df0]/20 rounded-full text-xs py-0.5 pl-2.5 pr-1">
+                        <span>{u.firstName} {u.lastName}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleUser(u)}
+                          className="p-0.5 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -343,7 +414,17 @@ function SummaryPage() {
                   {showProjectDropdown && (
                     <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                       {filteredProjects.map((p: any) => (
-                        <button key={p.id} type="button" onClick={() => toggleProject(p)} className={`w-full text-left px-3 py-2 text-sm hover:bg-cyan-50 border-b border-slate-100 last:border-0 transition-colors ${selectedProjects.find(x => x.id === p.id) ? "bg-cyan-50 text-cyan-600 font-medium" : ""}`}>{p.name}</button>
+                        <button 
+                          key={p.id} 
+                          type="button" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleProject(p);
+                          }} 
+                          className={`w-full text-left px-3 py-2 text-sm hover:bg-cyan-50 border-b border-slate-100 last:border-0 transition-colors ${selectedProjects.find(x => x.id === p.id) ? "bg-cyan-50 text-cyan-600 font-medium" : ""}`}
+                        >
+                          {p.name}
+                        </button>
                       ))}
                     </div>
                   )}
@@ -351,7 +432,16 @@ function SummaryPage() {
                 {selectedProjects.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {selectedProjects.map((p: any) => (
-                      <Badge key={p.id} className="bg-cyan-50 text-cyan-600 border border-cyan-200 gap-1.5 text-xs py-1 px-2.5">{p.name}<X size={10} className="cursor-pointer hover:text-red-500 transition-colors" onClick={() => toggleProject(p)} /></Badge>
+                      <div key={p.id} className="flex items-center gap-1 bg-cyan-50 text-cyan-600 border border-cyan-200 rounded-full text-xs py-0.5 pl-2.5 pr-1">
+                        <span>{p.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleProject(p)}
+                          className="p-0.5 rounded-full hover:bg-red-100 hover:text-red-500 transition-colors"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}

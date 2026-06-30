@@ -46,10 +46,6 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload || !payload.length || !mounted || !isVisible) return null;
 
   const data = payload[0].payload;
-  
-  // DEBUG: Console log to see what data we're getting
-  console.log("Tooltip Data:", data);
-  console.log("Issue Details:", data?.issueDetails);
 
   const tooltipContent = (
     <div 
@@ -165,7 +161,6 @@ const CustomTooltip = ({ active, payload, label }: any) => {
             </div>
             <div className="space-y-2">
               {data.issueDetails.map((issue: any, i: number) => {
-                // Log each issue to see its status
                 console.log(`Issue ${i}:`, issue.issue, issue.status);
                 
                 return (

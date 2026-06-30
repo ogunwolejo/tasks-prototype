@@ -4,49 +4,85 @@ import { useEffect, useState } from "react";
 import { dashboardApi } from "@/services/dashboard.service";
 import { WeeklyChartData } from "@/types/dashboard.types";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { Loader2, Ticket, CheckCircle2, AlertCircle, Clock, User, FolderKanban, X } from "lucide-react";
+import { Loader2, Ticket, CheckCircle2, AlertCircle, Clock, User, FolderKanban } from "lucide-react";
 import { createPortal } from "react-dom";
 
 const COLORS = ["#8a9df0", "#F995E1", "#a78bfa"];
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   const [mounted, setMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [mouseOnTooltip, setMouseOnTooltip] = useState(false);
 
-  useEffect(() => { setMounted(true); return () => setMounted(false); }, []);
+  useEffect(() => { 
+    setMounted(true); 
+    return () => setMounted(false); 
+  }, []);
 
-  if (!active || !payload || !payload.length || !mounted) return null;
+  useEffect(() => {
+    if (active && payload && payload.length > 0) {
+      setIsVisible(true);
+    }
+  }, [active, payload]);
+
+  const handleMouseLeave = () => {
+    setMouseOnTooltip(false);
+    setTimeout(() => {
+      if (!mouseOnTooltip) {
+        setIsVisible(false);
+      }
+    }, 100);
+  };
+
+  const handleTooltipMouseEnter = () => {
+    setMouseOnTooltip(true);
+  };
+
+  const handleTooltipMouseLeave = () => {
+    setMouseOnTooltip(false);
+    setIsVisible(false);
+  };
+
+  if (!active || !payload || !payload.length || !mounted || !isVisible) return null;
 
   const data = payload[0].payload;
+  
+  // DEBUG: Console log to see what data we're getting
+  console.log("Tooltip Data:", data);
+  console.log("Issue Details:", data?.issueDetails);
 
   const tooltipContent = (
     <div 
-      className="bg-white/98 backdrop-blur-2xl rounded-2xl border border-white/60 shadow-2xl w-[320px] max-h-[400px] overflow-hidden flex flex-col"
+      className="bg-white/98 backdrop-blur-2xl rounded-2xl border border-white/60 shadow-2xl w-[360px] max-h-[500px] overflow-hidden flex flex-col"
       style={{ 
         position: 'fixed',
         top: '50%',
         left: '50%',
         transform: 'translate(-50%, -50%)',
         zIndex: 9999,
+        pointerEvents: 'auto',
       }}
+      onMouseEnter={handleTooltipMouseEnter}
+      onMouseLeave={handleTooltipMouseLeave}
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-slate-100 shrink-0">
+      <div className="flex items-center justify-between p-4 border-b border-slate-100 shrink-0">
         <div className="flex items-center gap-2">
-          <Clock size={14} className="text-[#8a9df0]" />
-          <span className="font-bold text-slate-800 text-sm">{label}</span>
+          <Clock size={16} className="text-[#8a9df0]" />
+          <span className="font-bold text-slate-800">{label}</span>
         </div>
         <span className="text-xs text-slate-400">{data.date}</span>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
         
         {/* Summary Cards */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-3">
           {payload.map((item: any, index: number) => (
-            <div key={index} className="bg-slate-50 rounded-xl p-2 text-center">
-              <div className="w-2.5 h-2.5 rounded-full mx-auto mb-1" style={{ backgroundColor: item.color }} />
-              <p className="text-lg font-bold text-slate-800">{item.value}</p>
+            <div key={index} className="bg-slate-50 rounded-xl p-3 text-center">
+              <div className="w-3 h-3 rounded-full mx-auto mb-1.5" style={{ backgroundColor: item.color }} />
+              <p className="text-xl font-bold text-slate-800">{item.value}</p>
               <p className="text-[10px] text-slate-500">{item.name}</p>
             </div>
           ))}
@@ -55,35 +91,32 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         {/* Tasks */}
         {data.taskDetails && data.taskDetails.length > 0 && (
           <div>
-            <div className="flex items-center gap-1.5 mb-2">
-              <CheckCircle2 size={12} className="text-[#8a9df0]" />
-              <span className="text-[11px] font-semibold text-slate-700">Tasks ({data.taskDetails.length})</span>
+            <div className="flex items-center gap-2 mb-3">
+              <CheckCircle2 size={14} className="text-[#8a9df0]" />
+              <span className="text-xs font-semibold text-slate-700">Tasks ({data.taskDetails.length})</span>
             </div>
-            <div className="space-y-1">
-              {data.taskDetails.slice(0, 5).map((task: any, i: number) => (
-                <div key={i} className="bg-blue-50/50 rounded-lg p-2 text-[11px] border border-blue-100/50">
+            <div className="space-y-2">
+              {data.taskDetails.map((task: any, i: number) => (
+                <div key={i} className="bg-blue-50/50 rounded-xl p-3 text-xs border border-blue-100/50">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-[#5a6fc0] text-[10px]">#{task.taskNumber}</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium ${
+                    <span className="font-mono font-bold text-[#5a6fc0] text-[11px]">#{task.taskNumber}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
                       task.status === "DONE" ? "bg-green-100 text-green-700" :
                       task.status === "IN_PROGRESS" ? "bg-blue-100 text-blue-700" :
                       task.status === "TODO" ? "bg-slate-100 text-slate-600" :
                       "bg-yellow-100 text-yellow-700"
                     }`}>{task.status}</span>
                   </div>
-                  <p className="text-slate-700 mt-0.5 truncate font-medium">{task.title}</p>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-slate-500 text-[10px]">
-                    <FolderKanban size={9} />
+                  <p className="text-slate-700 mt-1.5 font-medium">{task.title}</p>
+                  <div className="flex items-center gap-2 mt-1.5 text-slate-500 text-[10px]">
+                    <FolderKanban size={10} />
                     <span className="truncate">{task.projectName}</span>
                     <span className="text-slate-300">•</span>
-                    <User size={9} />
+                    <User size={10} />
                     <span className="truncate">{task.userName || "Unassigned"}</span>
                   </div>
                 </div>
               ))}
-              {data.taskDetails.length > 5 && (
-                <p className="text-[10px] text-slate-400 text-center">+{data.taskDetails.length - 5} more</p>
-              )}
             </div>
           </div>
         )}
@@ -91,16 +124,16 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         {/* Tickets */}
         {data.ticketDetails && data.ticketDetails.length > 0 && (
           <div>
-            <div className="flex items-center gap-1.5 mb-2">
-              <Ticket size={12} className="text-[#a78bfa]" />
-              <span className="text-[11px] font-semibold text-slate-700">Tickets ({data.ticketDetails.length})</span>
+            <div className="flex items-center gap-2 mb-3">
+              <Ticket size={14} className="text-[#a78bfa]" />
+              <span className="text-xs font-semibold text-slate-700">Tickets ({data.ticketDetails.length})</span>
             </div>
-            <div className="space-y-1">
-              {data.ticketDetails.slice(0, 5).map((ticket: any, i: number) => (
-                <div key={i} className="bg-purple-50/50 rounded-lg p-2 text-[11px] border border-purple-100/50">
+            <div className="space-y-2">
+              {data.ticketDetails.map((ticket: any, i: number) => (
+                <div key={i} className="bg-purple-50/50 rounded-xl p-3 text-xs border border-purple-100/50">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-purple-600 text-[10px]">#{ticket.ticketNumber}</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium ${
+                    <span className="font-mono font-bold text-purple-600 text-[11px]">#{ticket.ticketNumber}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
                       ticket.status === "PENDING" ? "bg-yellow-100 text-yellow-700" :
                       ticket.status === "DONE" ? "bg-green-100 text-green-700" :
                       ticket.status === "IN_PROGRESS" ? "bg-orange-100 text-orange-700" :
@@ -109,61 +142,64 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                       "bg-slate-100 text-slate-600"
                     }`}>{ticket.status}</span>
                   </div>
-                  <p className="text-slate-700 mt-0.5 truncate font-medium">{ticket.title}</p>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-slate-500 text-[10px]">
-                    <FolderKanban size={9} />
+                  <p className="text-slate-700 mt-1.5 font-medium">{ticket.title}</p>
+                  <div className="flex items-center gap-2 mt-1.5 text-slate-500 text-[10px]">
+                    <FolderKanban size={10} />
                     <span className="truncate">{ticket.projectName}</span>
                     <span className="text-slate-300">•</span>
-                    <User size={9} />
+                    <User size={10} />
                     <span className="truncate">{ticket.assigneeName}</span>
                   </div>
                 </div>
               ))}
-              {data.ticketDetails.length > 5 && (
-                <p className="text-[10px] text-slate-400 text-center">+{data.ticketDetails.length - 5} more</p>
-              )}
             </div>
           </div>
         )}
 
-        {/* Issues */}
-        {data.issueDetails && data.issueDetails.length > 0 && (
+        {/* Issues - Fixed to show ALL issues including OPEN status */}
+        {data.issueDetails && data.issueDetails.length > 0 ? (
           <div>
-            <div className="flex items-center gap-1.5 mb-2">
-              <AlertCircle size={12} className="text-[#F995E1]" />
-              <span className="text-[11px] font-semibold text-slate-700">Issues ({data.issueDetails.length})</span>
+            <div className="flex items-center gap-2 mb-3">
+              <AlertCircle size={14} className="text-[#F995E1]" />
+              <span className="text-xs font-semibold text-slate-700">Issues ({data.issueDetails.length})</span>
             </div>
-            <div className="space-y-1">
-              {data.issueDetails.slice(0, 5).map((issue: any, i: number) => (
-                <div key={i} className="bg-pink-50/50 rounded-lg p-2 text-[11px] border border-pink-100/50">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-slate-700 truncate flex-1">{issue.issue}</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium ${
-                      issue.status === "OPEN" ? "bg-red-100 text-red-700" :
-                      issue.status === "RESOLVED" ? "bg-green-100 text-green-700" :
-                      "bg-yellow-100 text-yellow-700"
-                    }`}>{issue.status}</span>
+            <div className="space-y-2">
+              {data.issueDetails.map((issue: any, i: number) => {
+                // Log each issue to see its status
+                console.log(`Issue ${i}:`, issue.issue, issue.status);
+                
+                return (
+                  <div key={i} className="bg-pink-50/50 rounded-xl p-3 text-xs border border-pink-100/50">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-slate-700 truncate flex-1">{issue.issue}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                        issue.status === "OPEN" ? "bg-red-100 text-red-700" :
+                        issue.status === "RESOLVED" ? "bg-green-100 text-green-700" :
+                        issue.status === "IN_PROGRESS" ? "bg-blue-100 text-blue-700" :
+                        issue.status === "CLOSED" ? "bg-slate-100 text-slate-600" :
+                        "bg-yellow-100 text-yellow-700"
+                      }`}>{issue.status}</span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1.5 text-slate-500 text-[10px]">
+                      <FolderKanban size={10} />
+                      <span className="truncate">{issue.projectName}</span>
+                      <span className="text-slate-300">•</span>
+                      <User size={10} />
+                      <span className="truncate">{issue.userName || "Unknown"}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-slate-500 text-[10px]">
-                    <FolderKanban size={9} />
-                    <span className="truncate">{issue.projectName}</span>
-                    <span className="text-slate-300">•</span>
-                    <User size={9} />
-                    <span className="truncate">{issue.userName || "Unknown"}</span>
-                  </div>
-                </div>
-              ))}
-              {data.issueDetails.length > 5 && (
-                <p className="text-[10px] text-slate-400 text-center">+{data.issueDetails.length - 5} more</p>
-              )}
+                );
+              })}
             </div>
           </div>
-        )}
-
-        {(!data.taskDetails || data.taskDetails.length === 0) && 
-         (!data.ticketDetails || data.ticketDetails.length === 0) && 
-         (!data.issueDetails || data.issueDetails.length === 0) && (
-          <p className="text-xs text-slate-400 text-center py-4">No items for this day</p>
+        ) : (
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <AlertCircle size={14} className="text-[#F995E1]" />
+              <span className="text-xs font-semibold text-slate-700">Issues (0)</span>
+            </div>
+            <p className="text-xs text-slate-400 text-center py-4">No issues found for this day</p>
+          </div>
         )}
       </div>
     </div>
@@ -179,7 +215,21 @@ export function WeeklyChart() {
   useEffect(() => { fetchData(); }, []);
 
   const fetchData = async () => {
-    try { setLoading(true); setData(await dashboardApi.getWeeklyChart()); }
+    try { 
+      setLoading(true); 
+      const result = await dashboardApi.getWeeklyChart();
+      console.log("Fetched weekly chart data:", result);
+      // Check if issues exist in the data
+      result.forEach((item: any, index: number) => {
+        console.log(`Day ${item.day}:`, {
+          issues: item.issues,
+          issueDetails: item.issueDetails,
+          hasIssueDetails: !!item.issueDetails,
+          issueDetailsLength: item.issueDetails?.length
+        });
+      });
+      setData(result);
+    }
     catch { console.error("Failed to fetch weekly chart"); }
     finally { setLoading(false); }
   };
@@ -202,7 +252,10 @@ export function WeeklyChart() {
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="day" tick={{ fill: "#64748b", fontSize: 12 }} />
               <YAxis tick={{ fill: "#64748b", fontSize: 12 }} />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip 
+                content={<CustomTooltip />}
+                cursor={{ fill: 'rgba(138, 157, 240, 0.1)' }}
+              />
               <Legend />
               <Bar dataKey="tasks" name="Tasks" fill={COLORS[0]} radius={[8, 8, 0, 0]} />
               <Bar dataKey="issues" name="Issues" fill={COLORS[1]} radius={[8, 8, 0, 0]} />
@@ -211,6 +264,22 @@ export function WeeklyChart() {
           </ResponsiveContainer>
         </div>
       </div>
+      
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 2px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #94a3b8;
+        }
+      `}</style>
     </div>
   );
 }

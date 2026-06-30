@@ -77,7 +77,7 @@ export const dashboardApi = {
     };
   },
 
- getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
+getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
     const today = new Date();
     const weekData: WeeklyChartData[] = [];
 

@@ -47,7 +47,6 @@ const handleRevoke = async (sessionId: string, isCurrent: boolean) => {
       await authApi.revokeSession(sessionId);
       
       if (isCurrent) {
-        // اول cookie ها و localStorage رو پاک کن
         clearUser();
         document.cookie.split(";").forEach((c) => {
           document.cookie = c
@@ -55,7 +54,6 @@ const handleRevoke = async (sessionId: string, isCurrent: boolean) => {
             .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
         });
         toast.success("Session revoked. Redirecting to login...");
-        // با تاخیر redirect کن
         setTimeout(() => {
           window.location.href = "/auth/login";
         }, 500);

@@ -75,13 +75,15 @@ export default function TicketsPage() {
     ? allTickets.filter(ticket => ticket.status === statusFilter)
     : allTickets;
 
-  const getFilterTitle = () => {
+const getFilterTitle = () => {
     switch (statusFilter) {
       case "PENDING": return "Pending Tickets";
       case "ASSIGNED": return "Assigned Tickets";
       case "ACCEPTED": return "Accepted Tickets";
       case "IN_PROGRESS": return "In Progress Tickets";
       case "DONE": return "Completed Tickets";
+      case "REJECTED": return "Rejected Tickets";
+      case "CANCELLED": return "Cancelled Tickets";
       default: return "Support Tickets";
     }
   };

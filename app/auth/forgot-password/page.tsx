@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
     const res = await resetPassword(newPassword, confirmPassword);
     if (res.success) {
       toast.success(res.message || "Password updated successfully!");
-      setTimeout(() => router.push("/login"), 2000);
+      setTimeout(() => router.push("/auth/login"), 2000);
     } else {
       toast.error(res.message);
     }
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
         <div className="max-w-md w-full mx-auto space-y-7">
           <div className="mb-8">
             <Link
-              href="/login"
+              href="/auth/login"
               className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors mb-6 group"
             >
               <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />

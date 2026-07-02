@@ -145,7 +145,7 @@ getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
     };
   },
 
-  getTicketStatusChart: async (): Promise<TicketStatusData> => {
+getTicketStatusChart: async (): Promise<TicketStatusData> => {
     const tickets = await supportTicketApi.getMy();
     const ticketList = Array.isArray(tickets) ? tickets : [];
 
@@ -156,6 +156,7 @@ getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
       inProgress: ticketList.filter((t: any) => t.status === "IN_PROGRESS").length,
       done: ticketList.filter((t: any) => t.status === "DONE").length,
       cancelled: ticketList.filter((t: any) => t.status === "CANCELLED").length,
+      rejected: ticketList.filter((t: any) => t.status === "REJECTED").length,
     };
   },
 };

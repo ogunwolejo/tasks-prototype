@@ -15,7 +15,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const STATUS_GRADIENTS: Record<string, string> = {
-  Todo: "from-slate-400 to-slate-500",
+  Todo: "from-[#F995E1] to-[#c73e8d]",
   "In Progress": "from-[#8a9df0] to-[#a78bfa]",
   Done: "from-emerald-400 to-green-500",
   Suspended: "from-yellow-400 to-amber-500",
@@ -53,14 +53,14 @@ const CustomTooltip = ({ active, payload }: any) => {
 const renderLegend = (props: any) => {
   const { payload } = props;
   return (
-    <div className="flex flex-wrap justify-center gap-2 mt-4">
+    <div className="flex flex-wrap justify-center gap-1.5 mt-1">
       {payload.map((entry: any, index: number) => (
-        <div key={`legend-${index}`} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/50 border border-white/60">
+        <div key={`legend-${index}`} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/50 border border-white/60">
           <div 
-            className="w-2.5 h-2.5 rounded-full" 
+            className="w-2 h-2 rounded-full" 
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-xs font-medium text-slate-600">{entry.value}</span>
+          <span className="text-[10px] font-medium text-slate-600">{entry.value}</span>
         </div>
       ))}
     </div>
@@ -112,39 +112,37 @@ export function ProgressChart() {
           <p className="text-sm text-slate-500">No data yet</p>
         </div>
       ) : (
-        <div className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <div className="min-w-[280px] w-full">
-            <ResponsiveContainer width="100%" height={240}>
-              <PieChart>
-                <Pie 
-                  data={chartData} 
-                  cx="50%" 
-                  cy="50%" 
-                  innerRadius={55} 
-                  outerRadius={90} 
-                  paddingAngle={4} 
-                  dataKey="value"
-                  strokeWidth={0}
-                >
-                  {chartData.map((entry, index) => (
-                    <Cell 
-                      key={`cell-${index}`} 
-                      fill={entry.color}
-                      className="hover:opacity-80 transition-opacity cursor-pointer"
-                    />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip />} />
-                <Legend content={renderLegend} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+        <div className="w-full">
+          <ResponsiveContainer width="100%" height={220}>
+            <PieChart>
+              <Pie 
+                data={chartData} 
+                cx="50%" 
+                cy="50%" 
+                innerRadius={50} 
+                outerRadius={80} 
+                paddingAngle={4} 
+                dataKey="value"
+                strokeWidth={0}
+              >
+                {chartData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.color}
+                    className="hover:opacity-80 transition-opacity cursor-pointer"
+                  />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip />} />
+              <Legend content={renderLegend} />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
       )}
 
       {/* Status Summary Cards */}
       {chartData.length > 0 && (
-        <div className="grid grid-cols-5 gap-1.5 mt-4">
+        <div className={`grid gap-1.5 mt-3 w-full`} style={{ gridTemplateColumns: `repeat(${Math.min(chartData.length, 5)}, minmax(0, 1fr))` }}>
           {chartData.map((item) => (
             <div 
               key={item.name}

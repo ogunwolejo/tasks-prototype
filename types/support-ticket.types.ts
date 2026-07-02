@@ -81,4 +81,5 @@ export interface TicketStats {
   inProgress: number;
   done: number;
   cancelled: number;
+  rejected: number;
 }

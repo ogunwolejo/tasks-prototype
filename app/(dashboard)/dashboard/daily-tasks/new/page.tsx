@@ -90,6 +90,7 @@ export default function NewDailyTaskPage() {
     if (!formData.title.trim()) return toast.error("Task title is required");
     if (!formData.description.trim()) return toast.error("Description is required");
     if (!formData.result.trim()) return toast.error("Result is required");
+    if (!formData.projectId) return toast.error("Please select a project"); 
     try {
       setSaving(true);
       await dailyTaskApi.create({
@@ -167,7 +168,9 @@ export default function NewDailyTaskPage() {
               </div>
 
               <div className="space-y-1.5 w-full" ref={projectDropdownRef}>
-                <label className="text-xs font-medium text-slate-500 ml-0.5">Project</label>
+                <label className="text-xs font-medium text-slate-500 ml-0.5">
+                         Project <span className="text-red-400">*</span>
+                         </label>
                 <div className="relative w-full">
                   <button type="button" onClick={() => setShowProjectDropdown(!showProjectDropdown)} disabled={saving}
                     className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all shadow-sm">

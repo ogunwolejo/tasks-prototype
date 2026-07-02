@@ -50,6 +50,7 @@ export default function TicketDetailPage() {
   const isOwner = user?.role === "OWNER";
   const isEmployee = user?.role === "EMPLOYEE";
   const isSupporter = user?.role === "SUPPORTER";
+  
 
   const [ticket, setTicket] = useState<SupportTicket | null>(null);
   const [loading, setLoading] = useState(true);
@@ -304,8 +305,53 @@ export default function TicketDetailPage() {
               </div>
             )}
 
+            {/* ACTION BUTTONS */}
             <div className="pt-5 border-t border-slate-100 w-full">
               <div className="flex gap-2 flex-wrap w-full">
+                
+                {/* Employee: Change Status */}
+                {isEmployee && ticket.assigneeId === user?.id && 
+                 (ticket.status === "ASSIGNED" || ticket.status === "ACCEPTED" || ticket.status === "IN_PROGRESS" || ticket.status === "DONE" || ticket.status === "REJECTED" || ticket.status === "CANCELLED") && (
+                  <div className="w-full p-4 bg-gradient-to-r from-slate-50 to-white rounded-2xl border border-slate-100 mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">Change Status</p>
+                    <div className="flex gap-2 flex-wrap">
+                      {(["ASSIGNED", "ACCEPTED", "IN_PROGRESS", "DONE", "REJECTED", "CANCELLED"] as const).map(s => {
+                        const cfg = statusConfig[s];
+                        const Icon = cfg.icon;
+                        const isActive = ticket.status === s;
+                        return (
+                          <Button
+                            key={s}
+                            variant={isActive ? "default" : "outline"}
+                            size="sm"
+                            disabled={submitting || isActive}
+                            onClick={async () => {
+                              try {
+                                setSubmitting(true);
+                                await supportTicketApi.updateStatus(ticketId, s);
+                                toast.success(`Status changed to ${cfg.label}`);
+                                fetchTicket();
+                              } catch (error: any) {
+                                toast.error(error.response?.data?.message || "Failed");
+                              } finally {
+                                setSubmitting(false);
+                              }
+                            }}
+                            className={`rounded-xl h-9 text-xs gap-1.5 transition-all ${
+                              isActive 
+                                ? "bg-[#8a9df0] text-white shadow-md" 
+                                : "border-slate-200 text-slate-600 hover:border-[#8a9df0]/40 hover:text-[#8a9df0]"
+                            }`}
+                          >
+                            <Icon size={13} />{cfg.label}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Owner: Assign */}
                 {isOwner && ticket.status === "PENDING" && (
                   <div className="relative" ref={assignRef}>
                     <Button 
@@ -354,18 +400,21 @@ export default function TicketDetailPage() {
                   </div>
                 )}
 
+                {/* Employee: Accept */}
                 {isEmployee && ticket.assigneeId === user?.id && ticket.status === "ASSIGNED" && (
                   <Button onClick={() => handleAction("accept")} disabled={submitting} className="rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 text-sm gap-2 shadow-md hover:shadow-lg transition-all">
                     <CheckCircle2 size={16} />Accept Ticket
                   </Button>
                 )}
                 
+                {/* Employee: Start */}
                 {isEmployee && ticket.assigneeId === user?.id && ticket.status === "ACCEPTED" && (
                   <Button onClick={() => handleAction("start")} disabled={submitting} className="rounded-xl bg-gradient-to-r from-orange-400 to-orange-500 text-white h-10 text-sm gap-2 shadow-md hover:shadow-lg transition-all">
                     <PlayCircle size={16} />Start Working
                   </Button>
                 )}
                 
+                {/* Employee: Complete */}
                 {isEmployee && ticket.assigneeId === user?.id && (ticket.status === "IN_PROGRESS" || ticket.status === "ACCEPTED") && (
                   <div className="flex flex-col sm:flex-row gap-3 w-full">
                     <Textarea value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Describe the resolution..." className="bg-white/60 border border-white/70 rounded-xl min-h-[80px] resize-none text-sm flex-1" />
@@ -375,6 +424,7 @@ export default function TicketDetailPage() {
                   </div>
                 )}
 
+                {/* Cancel */}
                 {(ticket.status === "PENDING" || ticket.status === "ASSIGNED") && (
                   <Button variant="outline" onClick={() => handleAction("cancel")} disabled={submitting} className="rounded-xl border-red-200 text-red-500 hover:bg-red-50 h-10 text-sm gap-2">
                     <XCircle size={16} />Cancel
@@ -383,6 +433,7 @@ export default function TicketDetailPage() {
               </div>
             </div>
 
+            {/* NOTES */}
             <div className="pt-5 border-t border-slate-100 mt-5 w-full">
               <h4 className="text-sm font-semibold text-slate-600 mb-4 flex items-center gap-2">
                 <MessageCircle size={14} className="text-[#8a9df0]" />Notes
@@ -427,25 +478,24 @@ export default function TicketDetailPage() {
                 )}
               </div>
               
-              {(isSupporter || isOwner) && (
-                <div className="flex gap-2 w-full">
-                  <Input
+              {/* Note input */}
+              <div className="flex gap-2 w-full">
+                <Input
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
                     placeholder="Type your message..."
                     className="bg-white/60 border border-white/70 rounded-xl h-10 text-sm flex-1"
                     onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendNote()}
-                  />
-                  <Button
+                />
+                <Button
                     onClick={handleSendNote}
                     disabled={sendingNote || !newNote.trim()}
                     className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] text-white rounded-xl h-10 text-sm gap-1.5 shadow-md hover:opacity-90 shrink-0"
-                  >
+                >
                     {sendingNote ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
                     Send
-                  </Button>
-                </div>
-              )}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

@@ -21,10 +21,10 @@ export const ROUTE_PERMISSIONS: RoutePermission[] = [
     roles: ["OWNER", "EMPLOYEE", "SUPPORTER"],
   },
   {
-  path: "/dashboard/summary",
-  label: "Summary",
-  roles: ["OWNER"],
-},
+    path: "/dashboard/summary",
+    label: "Summary",
+    roles: ["OWNER"],
+  },
   {
     path: "/dashboard/projects/new",
     label: "Create Project",
@@ -108,7 +108,6 @@ export function hasAccess(role: UserRole, pathname: string): boolean {
     return exactMatch.roles.includes(role);
   }
 
-  // مسیرهای داینامیک با UUID
   const uuidPattern = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
   // /dashboard/projects/[id]/edit
@@ -133,6 +132,11 @@ export function hasAccess(role: UserRole, pathname: string): boolean {
 
   // /dashboard/daily-tasks/[id]
   if (/^\/dashboard\/daily-tasks\/[^/]+$/.test(pathname) && uuidPattern.test(pathname.split('/').pop() || '')) {
+    return ["OWNER", "EMPLOYEE", "SUPPORTER"].includes(role);
+  }
+
+  // /dashboard/daily-tasks/[id]/edit
+  if (/^\/dashboard\/daily-tasks\/[^/]+\/edit$/.test(pathname)) {
     return ["OWNER", "EMPLOYEE", "SUPPORTER"].includes(role);
   }
 

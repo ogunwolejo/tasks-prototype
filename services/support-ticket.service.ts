@@ -55,6 +55,11 @@ export const supportTicketApi = {
     return response.data;
   },
 
+  updateStatus: async (id: string, status: string): Promise<SupportTicket> => {
+    const response = await api.patch(`/support-tickets/${id}/status`, { status });
+    return response.data;
+},
+
   cancel: async (id: string, reason?: string): Promise<SupportTicket> => {
     const response = await api.patch(`/support-tickets/${id}/cancel`, { reason });
     return response.data;

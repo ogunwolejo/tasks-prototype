@@ -91,6 +91,11 @@ export const ROUTE_PERMISSIONS: RoutePermission[] = [
     roles: ["OWNER", "EMPLOYEE", "SUPPORTER"],
   },
   {
+  path: "/dashboard/reports",
+  label: "Reports",
+  roles: ["OWNER"],
+},
+  {
     path: "/dashboard/search",
     label: "Search",
     roles: ["OWNER", "EMPLOYEE", "SUPPORTER"],

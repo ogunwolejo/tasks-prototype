@@ -106,6 +106,7 @@ getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
         issues: issuesRes.meta.total,
         tickets: todayTickets.length,
         ticketDetails: todayTickets.map((t: any) => ({
+          id: t.id,
           ticketNumber: t.ticketNumber,
           title: t.title,
           status: t.status,
@@ -113,6 +114,7 @@ getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
           assigneeName: t.assignee ? `${t.assignee.firstName} ${t.assignee.lastName}` : "Unassigned",
         })),
         taskDetails: tasksRes.data.map((t: any) => ({
+          id: t.id,
           taskNumber: t.taskNumber,
           title: t.title,
           status: t.status,

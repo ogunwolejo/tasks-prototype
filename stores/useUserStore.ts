@@ -11,11 +11,13 @@ interface UserState {
   clearUser: () => void;
   fetchUser: (force?: boolean) => Promise<void>;
   hydrate: () => void;
+  logout: () => Promise<void>;
+  forceLogout: () => Promise<void>;
 }
 
 export const useUserStore = create<UserState>((set, get) => ({
   user: null,
-  isLoading: false,
+  isLoading: true,
   error: null,
   isAuthenticated: false,
 
@@ -42,7 +44,10 @@ export const useUserStore = create<UserState>((set, get) => ({
           set({ user, isAuthenticated: true, isLoading: false });
         } catch {
           localStorage.removeItem("user");
+          set({ isLoading: false });
         }
+      } else {
+        set({ isLoading: false }); 
       }
     }
   },
@@ -72,6 +77,7 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
   },
+
   logout: async () => {
     try {
       await authApi.logout();
@@ -82,21 +88,22 @@ export const useUserStore = create<UserState>((set, get) => ({
         localStorage.removeItem("user");
         localStorage.removeItem("token");
       }
-      set({ 
-        user: null, 
-        error: null, 
-        isLoading: false, 
-        isAuthenticated: false 
+      set({
+        user: null,
+        error: null,
+        isLoading: false,
+        isAuthenticated: false,
       });
     }
   },
+
   forceLogout: async () => {
     await authApi.forceLogout();
-    set({ 
-      user: null, 
-      error: null, 
-      isLoading: false, 
-      isAuthenticated: false 
+    set({
+      user: null,
+      error: null,
+      isLoading: false,
+      isAuthenticated: false,
     });
   },
 }));

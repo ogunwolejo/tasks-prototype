@@ -90,10 +90,10 @@ export const ROUTE_PERMISSIONS: RoutePermission[] = [
     label: "My Profile",
     roles: ["OWNER", "EMPLOYEE", "SUPPORTER"],
   },
-  {
+ {
   path: "/dashboard/reports",
   label: "Reports",
-  roles: ["OWNER"],
+  roles: ["OWNER", "EMPLOYEE", "SUPPORTER"],
 },
   {
     path: "/dashboard/search",

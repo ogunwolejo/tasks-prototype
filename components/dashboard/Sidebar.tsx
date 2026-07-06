@@ -105,15 +105,15 @@ export function Sidebar({
         hoverColor: "hover:bg-violet-50 hover:text-violet-600",
         iconColor: "text-violet-500",
       },
-      { 
-        icon: <FileText size={20} />, 
-        label: "Reports", 
-        tab: "Reports",
-        activeColor: "from-rose-100/50 to-pink-100/50 text-rose-600 border-rose-200",
-        hoverColor: "hover:bg-rose-50 hover:text-rose-600",
-        iconColor: "text-rose-500",
-      },
     ] : []),
+    { 
+      icon: <FileText size={20} />, 
+      label: "Reports", 
+      tab: "Reports",
+      activeColor: "from-rose-100/50 to-pink-100/50 text-rose-600 border-rose-200",
+      hoverColor: "hover:bg-rose-50 hover:text-rose-600",
+      iconColor: "text-rose-500",
+    },
     { 
       icon: <FolderKanban size={20} />, 
       label: "Projects", 

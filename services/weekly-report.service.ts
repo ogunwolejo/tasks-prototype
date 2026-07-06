@@ -34,4 +34,17 @@ export const weeklyReportApi = {
     });
     return response.data;
   },
+
+  submitMyReport: async (
+    startDate: string, 
+    endDate: string,
+    selectedTaskIds?: string[],
+    selectedIssueIds?: string[],
+    selectedTicketIds?: string[],
+  ): Promise<WeeklyReportData> => {
+    const response = await api.post("/weekly-reports/my-report", { 
+      startDate, endDate, selectedTaskIds, selectedIssueIds, selectedTicketIds 
+    });
+    return response.data;
+  },
 };

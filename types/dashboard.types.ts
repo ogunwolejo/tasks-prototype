@@ -15,7 +15,7 @@ export interface EmployeeDashboardStats {
   assignedTickets: number;
   activeProjects: number;
 }
-// fix repo issue
+
 export interface SupporterDashboardStats {
   myTickets: number;
   pendingTickets: number;

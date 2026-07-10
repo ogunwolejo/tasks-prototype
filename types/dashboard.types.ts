@@ -31,6 +31,7 @@ export interface WeeklyChartData {
   issues: number;
   tickets: number;
   ticketDetails?: Array<{
+    id?: string;
     ticketNumber: number;
     title: string;
     status: string;
@@ -38,16 +39,19 @@ export interface WeeklyChartData {
     assigneeName: string;
   }>;
   taskDetails?: Array<{
+    id?: string;
     taskNumber: number;
     title: string;
     status: string;
     projectName: string;
+    userName?: string;
   }>;
   issueDetails?: Array<{
-    id: string;
+    id?: string;
     issue: string;
     status: string;
     projectName: string;
+    userName?: string;
   }>;
 }
 

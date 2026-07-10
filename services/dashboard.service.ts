@@ -77,7 +77,7 @@ export const dashboardApi = {
     };
   },
 
-getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
+  getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
     const today = new Date();
     const weekData: WeeklyChartData[] = [];
 
@@ -147,7 +147,7 @@ getWeeklyChart: async (): Promise<WeeklyChartData[]> => {
     };
   },
 
-getTicketStatusChart: async (): Promise<TicketStatusData> => {
+  getTicketStatusChart: async (): Promise<TicketStatusData> => {
     const tickets = await supportTicketApi.getMy();
     const ticketList = Array.isArray(tickets) ? tickets : [];
 

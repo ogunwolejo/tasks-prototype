@@ -65,7 +65,6 @@ const issueStatusColor = (status: string) => {
   };
   return colors[status] || "bg-slate-100 text-slate-700";
 };
-// ==============================================
 
 function OwnerDashboard() {
   const router = useRouter();
@@ -460,7 +459,6 @@ function TicketStatusChart() {
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Summary */}
           {mostCommon && (
             <div className="bg-gradient-to-r from-slate-50 to-white rounded-2xl p-3 border border-slate-100 mb-1">
               <div className="flex items-center gap-2 text-xs">
@@ -475,15 +473,12 @@ function TicketStatusChart() {
             </div>
           )}
 
-          {/* Bars */}
           {chartData.map((d) => {
             const pct = total > 0 ? (d.value / total) * 100 : 0;
             return (
               <div key={d.name} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 font-medium truncate">
-                    {d.name}
-                  </span>
+                  <span className="text-slate-600 font-medium truncate">{d.name}</span>
                   <span className={`font-semibold shrink-0 ml-2 ${d.value > 0 ? d.textColor : 'text-slate-300'}`}>
                     {d.value > 0 ? d.value : '—'}
                   </span>

@@ -398,20 +398,34 @@ export default function ProfilePage() {
     finally { setDeletingImage(false); }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
+   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword || !newPassword || !confirmPassword)
       return toast.error("All fields required");
     if (newPassword !== confirmPassword) return toast.error("Passwords don't match");
     if (newPassword.length < 6) return toast.error("Min 6 characters");
+    
     try {
       setChangingPassword(true);
       await authApi.changePassword({ currentPassword, newPassword, confirmPassword });
-      toast.success("Password changed. Login again.");
-      clearUser(); router.push("/auth/login");
-    } catch (err: any) { toast.error(err.response?.data?.message || "Failed"); }
-    finally { setChangingPassword(false); }
+      
+
+      toast.success("Password changed successfully.");
+      
+     
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      
+
+      
+    } catch (err: any) { 
+      toast.error(err.response?.data?.message || "Failed"); 
+    } finally { 
+      setChangingPassword(false); 
+    }
   };
+
 
   const field = (key: keyof typeof formData) => ({
     value: formData[key],

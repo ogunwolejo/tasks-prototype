@@ -54,20 +54,24 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
   } catch (error) {
     console.error("Logout error:", error);
   } finally {
-    clearUser();
-    
+
     if (typeof window !== "undefined") {
       localStorage.removeItem("user");
       localStorage.removeItem("token");
       sessionStorage.clear();
+      
+      toast.success("Logged out successfully");
+
+      window.location.href = "/auth/login?reason=logged_out";
     }
     
-    router.push("/auth/login?reason=logged_out");
-    router.refresh();
-    
-    toast.success("Logged out successfully");
+
+    setTimeout(() => {
+      clearUser();
+    }, 500);
   }
 };
+
 
   const fullName = user ? `${user.firstName} ${user.lastName}` : "Loading...";
   const initials = user ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}` : "U";

@@ -84,13 +84,35 @@ function LoginForm() {
     }
   };
 
-  const handleGoogleLogin = () => {
+ const handleGoogleLogin = () => {
     const google = (window as any).google;
-    if (!google) {
-      toast.error("Google Sign-In is not available. Please refresh the page.");
-      return;
-    }
-    google.accounts.id.prompt();
+    if (!google) return toast.error("Not available");
+    
+    // initialize before each prompt
+    google.accounts.id.initialize({
+      client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      callback: async (response: any) => {
+        if (response?.credential) {
+          setGoogleLoading(true);
+          try {
+            const result = await authApi.googleLogin(response.credential);
+            if (result.user) setUser(result.user);
+            router.push("/dashboard");
+            toast.success("Logged in!");
+          } catch (err: any) {
+            toast.error(err?.response?.data?.message || "Failed");
+          } finally {
+            setGoogleLoading(false);
+          }
+        }
+      },
+    });
+    
+    google.accounts.id.prompt((notification: any) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        toast.error("Google sign-in popup was closed");
+      }
+    });
   };
 
   const handleLogin = async (e: React.FormEvent) => {

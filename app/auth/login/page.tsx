@@ -80,6 +80,7 @@ function LoginForm() {
     setGoogleLoading(true);
     try {
       const google = (window as any).google;
+
       if (!google) {
         toast.error("Google Sign-In is not available. Please refresh the page.");
         return;

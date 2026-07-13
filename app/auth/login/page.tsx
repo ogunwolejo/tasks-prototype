@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useRef } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Script from "next/script";
@@ -27,7 +27,6 @@ function LoginForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const googleInitialized = useRef(false);
 
   useEffect(() => {
     const reason = searchParams.get("reason");
@@ -41,76 +40,48 @@ function LoginForm() {
       }
       
       if (reason === "session_expired") {
-        toast.error("Session expired.. Please login again.");
+        toast.error("Session expired. Please login again.");
       } else if (reason === "logged_out") {
         toast.success("Logged out successfully");
       }
     }
   }, [searchParams, clearUser]);
 
-  useEffect(() => {
-    if (googleReady && !googleInitialized.current) {
-      googleInitialized.current = true;
-      const google = (window as any).google;
-      if (google) {
-        google.accounts.id.initialize({
-          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-          callback: (credentialResponse: any) => {
-            handleGoogleResponse(credentialResponse);
-          },
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
-      }
-    }
-  }, [googleReady]);
-
-  const handleGoogleResponse = async (credentialResponse: any) => {
-    if (!credentialResponse?.credential) return;
-    
-    setGoogleLoading(true);
-    try {
-      const result = await authApi.googleLogin(credentialResponse.credential);
-      if (result.user) setUser(result.user);
-      router.push("/dashboard");
-      toast.success(result.message || "Successfully logged in!");
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message ||
-          "Google login failed. Please try again."
-      );
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
-
- const handleGoogleLogin = () => {
+  const handleGoogleLogin = () => {
     const google = (window as any).google;
-    if (!google) return toast.error("Not available");
+    if (!google) {
+      toast.error("Google Sign-In is not available");
+      return;
+    }
     
-    // initialize before each prompt
     google.accounts.id.initialize({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-      callback: async (response: any) => {
-        if (response?.credential) {
+      callback: async (credentialResponse: any) => {
+        if (credentialResponse?.credential) {
           setGoogleLoading(true);
           try {
-            const result = await authApi.googleLogin(response.credential);
-            if (result.user) setUser(result.user);
+            const result = await authApi.googleLogin(credentialResponse.credential);
+            if (result.user) {
+              setUser(result.user);
+            }
             router.push("/dashboard");
-            toast.success("Logged in!");
+            toast.success(result.message || "Successfully logged in!");
           } catch (err: any) {
-            toast.error(err?.response?.data?.message || "Failed");
+            toast.error(
+              err?.response?.data?.message || "Google login failed. Please try again."
+            );
           } finally {
             setGoogleLoading(false);
           }
         }
       },
+      auto_select: false,
+      cancel_on_tap_outside: true,
     });
     
     google.accounts.id.prompt((notification: any) => {
       if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        toast.error("Google sign-in popup was closed");
+        console.log("Google prompt was not displayed or skipped");
       }
     });
   };

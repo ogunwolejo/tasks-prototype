@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Script from "next/script";
@@ -21,6 +21,14 @@ function LoginForm() {
   const setUser = useUserStore((state) => state.setUser);
   const clearUser = useUserStore((state) => state.clearUser);
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleReady, setGoogleReady] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const googleInitialized = useRef(false);
+
   useEffect(() => {
     const reason = searchParams.get("reason");
     
@@ -40,13 +48,50 @@ function LoginForm() {
     }
   }, [searchParams, clearUser]);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [googleReady, setGoogleReady] = useState(false);
+  useEffect(() => {
+    if (googleReady && !googleInitialized.current) {
+      googleInitialized.current = true;
+      const google = (window as any).google;
+      if (google) {
+        google.accounts.id.initialize({
+          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+          callback: (credentialResponse: any) => {
+            handleGoogleResponse(credentialResponse);
+          },
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+      }
+    }
+  }, [googleReady]);
 
-  const [showPassword, setShowPassword] = useState(false);
+  const handleGoogleResponse = async (credentialResponse: any) => {
+    if (!credentialResponse?.credential) return;
+    
+    setGoogleLoading(true);
+    try {
+      const result = await authApi.googleLogin(credentialResponse.credential);
+      if (result.user) setUser(result.user);
+      router.push("/dashboard");
+      toast.success(result.message || "Successfully logged in!");
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message ||
+          "Google login failed. Please try again."
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = () => {
+    const google = (window as any).google;
+    if (!google) {
+      toast.error("Google Sign-In is not available. Please refresh the page.");
+      return;
+    }
+    google.accounts.id.prompt();
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,59 +103,14 @@ function LoginForm() {
     setIsLoading(true);
     try {
       const response = await authApi.login({ email, password });
-
-      if (response.user) {
-        setUser(response.user);
-      }
-
+      if (response.user) setUser(response.user);
       router.push("/dashboard");
       router.refresh();
       toast.success(response.message || "Successfully logged in!");
     } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message ||
-          "Invalid credentials. Please try again.",
-      );
+      toast.error(error?.response?.data?.message || "Invalid credentials. Please try again.");
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setGoogleLoading(true);
-    try {
-      const google = (window as any).google;
-
-      if (!google) {
-        toast.error("Google Sign-In is not available. Please refresh the page.");
-        return;
-      }
-
-      const response = await new Promise<any>((resolve, reject) => {
-        google.accounts.id.initialize({
-          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-          callback: (credentialResponse: any) => {
-            resolve(credentialResponse);
-          },
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
-        google.accounts.id.prompt();
-      });
-
-      if (response?.credential) {
-        const result = await authApi.googleLogin(response.credential);
-        if (result.user) setUser(result.user);
-        router.push("/dashboard");
-        toast.success(result.message || "Successfully logged in!");
-      }
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message ||
-          "Google login failed. Please try again."
-      );
-    } finally {
-      setGoogleLoading(false);
     }
   };
 
@@ -139,96 +139,48 @@ function LoginForm() {
               <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                 <User className="h-5 w-5 text-muted-foreground" />
               </div>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading}
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isLoading}
                 className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
-                placeholder="Username or email"
-                required
-              />
+                placeholder="Username or email" required />
             </div>
 
             <div className="relative w-full">
               <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
                 <Lock className="h-5 w-5 text-muted-foreground" />
               </div>
-              <Input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isLoading}
+              <Input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading}
                 className="pl-12 pr-12 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
-                placeholder="Password"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                disabled={isLoading}
-                className="absolute inset-y-0 right-0 pr-5 flex items-center text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? (
-                  <EyeOff className="h-5 w-5" />
-                ) : (
-                  <Eye className="h-5 w-5" />
-                )}
+                placeholder="Password" required />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} disabled={isLoading}
+                className="absolute inset-y-0 right-0 pr-5 flex items-center text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed">
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
 
             <div className="flex items-center justify-between text-sm px-2 pt-1 w-full">
               <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="remember"
-                  className="rounded border-border data-[state=checked]:bg-primary data-[state=unchecked]:bg-primary  data-[state=checked]:text-primary-foreground"
-                />
-                <Label
-                  htmlFor="remember"
-                  className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer font-normal"
-                >
-                  Remember me
-                </Label>
+                <Checkbox id="remember" className="rounded border-border data-[state=checked]:bg-primary data-[state=unchecked]:bg-primary data-[state=checked]:text-primary-foreground" />
+                <Label htmlFor="remember" className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer font-normal">Remember me</Label>
               </div>
-              <Link
-                href="/auth/forgot-password"
-                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
-              >
-                Forgot password?
-              </Link>
+              <Link href="/auth/forgot-password" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">Forgot password?</Link>
             </div>
 
             <div className="pt-2 w-full">
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-6 px-6 gradient-button text-foreground font-semibold rounded-full hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 text-lg border-0 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                ) : (
-                  "Sign In"
-                )}
+              <Button type="submit" disabled={isLoading}
+                className="w-full py-6 px-6 gradient-button text-foreground font-semibold rounded-full hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 text-lg border-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : "Sign In"}
               </Button>
             </div>
           </form>
 
           <div className="relative flex items-center py-2 w-full">
             <div className="flex-grow border-t border-gray-300" />
-            <span className="flex-shrink-0 mx-4 text-muted-foreground text-sm">
-              Or continue with
-            </span>
+            <span className="flex-shrink-0 mx-4 text-muted-foreground text-sm">Or continue with</span>
             <div className="flex-grow border-t border-gray-300" />
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            disabled={googleLoading || !googleReady}
-            onClick={handleGoogleLogin}
-            className="w-full py-6 px-6 bg-white/80 hover:bg-white border-border rounded-full font-medium backdrop-blur-sm"
-          >
+          <Button type="button" variant="outline" disabled={!googleReady} onClick={handleGoogleLogin}
+            className="w-full py-6 px-6 bg-white/80 hover:bg-white border-border rounded-full font-medium backdrop-blur-sm">
             {googleLoading ? (
               <Loader2 className="h-5 w-5 mr-3 animate-spin" />
             ) : (
@@ -244,23 +196,11 @@ function LoginForm() {
         </div>
       </div>
 
-      <div
-        className="relative z-10 hidden md:block w-1/2"
-        style={{
-          maskImage: "linear-gradient(to right, transparent 0%, black 15%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 15%)",
-        }}
-      >
+      <div className="relative z-10 hidden md:block w-1/2"
+        style={{ maskImage: "linear-gradient(to right, transparent 0%, black 15%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 15%)" }}>
         <div className="w-full h-full relative overflow-hidden group">
-          <Image
-            src="/images/w1.png"
-            alt="Dashboard Preview"
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover group-hover:scale-105 transition-all duration-1000"
-          />
+          <Image src="/images/w1.png" alt="Dashboard Preview" fill priority sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover group-hover:scale-105 transition-all duration-1000" />
         </div>
       </div>
     </div>
@@ -269,11 +209,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen w-full flex items-center justify-center gradient-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    }>
+    <Suspense fallback={<div className="min-h-screen w-full flex items-center justify-center gradient-bg"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
       <LoginForm />
     </Suspense>
   );

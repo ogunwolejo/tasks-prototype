@@ -41,7 +41,7 @@ function LoginForm() {
       }
       
       if (reason === "session_expired") {
-        toast.error("Session expired. Please login again.");
+        toast.error("Session expired.. Please login again.");
       } else if (reason === "logged_out") {
         toast.success("Logged out successfully");
       }

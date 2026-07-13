@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import Script from "next/script";
 
 import { User, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
@@ -43,6 +44,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleReady, setGoogleReady] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -79,7 +81,7 @@ function LoginForm() {
     try {
       const google = (window as any).google;
       if (!google) {
-        toast.error("Google Sign-In is not available");
+        toast.error("Google Sign-In is not available. Please refresh the page.");
         return;
       }
 
@@ -113,6 +115,11 @@ function LoginForm() {
 
   return (
     <div className="min-h-screen w-full flex font-sans overflow-hidden relative gradient-bg">
+      <Script 
+        src="https://accounts.google.com/gsi/client" 
+        strategy="afterInteractive"
+        onLoad={() => setGoogleReady(true)}
+      />
       <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px] pointer-events-none z-0" />
 
       <div className="relative z-10 w-full md:w-1/2 p-8 sm:p-12 lg:p-20 flex flex-col justify-center overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
@@ -217,7 +224,7 @@ function LoginForm() {
           <Button
             type="button"
             variant="outline"
-            disabled={googleLoading}
+            disabled={googleLoading || !googleReady}
             onClick={handleGoogleLogin}
             className="w-full py-6 px-6 bg-white/80 hover:bg-white border-border rounded-full font-medium backdrop-blur-sm"
           >

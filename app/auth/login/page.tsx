@@ -52,7 +52,6 @@ function LoginForm() {
   }, [searchParams, clearUser]);
 
   const handleGoogleLogin = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const google = (window as any).google;
     if (!google) {
       toast.error("Google Sign-In is not available");
@@ -61,7 +60,6 @@ function LoginForm() {
 
     google.accounts.id.initialize({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       callback: async (credentialResponse: any) => {
         if (credentialResponse?.credential) {
           setGoogleLoading(true);
@@ -74,7 +72,6 @@ function LoginForm() {
             }
             router.push("/dashboard");
             toast.success(result.message || "Successfully logged in!");
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } catch (err: any) {
             const errorMessage =
               err?.response?.data?.message ||
@@ -89,7 +86,6 @@ function LoginForm() {
       cancel_on_tap_outside: true,
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     google.accounts.id.prompt((notification: any) => {
       if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
         console.log("Google prompt was not displayed or skipped");
@@ -111,7 +107,6 @@ function LoginForm() {
       router.push("/dashboard");
       router.refresh();
       toast.success(response.message || "Successfully logged in!");
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(
         error?.response?.data?.message ||
@@ -131,57 +126,51 @@ function LoginForm() {
       />
       <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px] pointer-events-none z-0" />
 
-      {/* Form Section */}
-      <div className="relative z-10 w-full md:w-1/2 p-6 sm:p-10 lg:p-16 flex flex-col justify-center overflow-y-auto custom-scrollbar">
-        <div className="max-w-[440px] w-full mx-auto flex flex-col gap-8">
-          {/* Header */}
-          <div className="space-y-2 text-center md:text-left">
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-foreground tracking-tight">
+      <div className="relative z-10 w-full md:w-1/2 p-8 sm:p-12 lg:p-20 flex flex-col justify-center overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="max-w-md w-full mx-auto space-y-7">
+          <div className="mb-8">
+            <h2 className="text-[2.75rem] text-foreground mb-2 tracking-tight">
               Diagonally Task
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground font-medium">
+            </h2>
+            <p className="text-lg text-muted-foreground font-medium">
               Welcome back, your daily workflow starts here.
             </p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleLogin} className="flex flex-col gap-5 w-full">
-            <div className="relative w-full group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
-                <User className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <form onSubmit={handleLogin} className="space-y-5 w-full">
+            <div className="relative w-full">
+              <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
+                <User className="h-5 w-5 text-muted-foreground" />
               </div>
               <Input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading || googleLoading}
-                className="h-14 pl-12 pr-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full text-base"
+                disabled={isLoading}
+                className="pl-12 pr-6 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
                 placeholder="Username or email"
                 required
-                aria-label="Email address"
               />
             </div>
 
-            <div className="relative w-full group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
-                <Lock className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+            <div className="relative w-full">
+              <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
+                <Lock className="h-5 w-5 text-muted-foreground" />
               </div>
               <Input
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                disabled={isLoading || googleLoading}
-                className="h-14 pl-12 pr-12 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full text-base"
+                disabled={isLoading}
+                className="pl-12 pr-12 py-6 rounded-full bg-white/80 backdrop-blur-sm border-white/60 focus-visible:ring-primary/30 focus-visible:ring-4 focus-visible:border-primary shadow-sm w-full"
                 placeholder="Password"
                 required
-                aria-label="Password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                disabled={isLoading || googleLoading}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading}
+                className="absolute inset-y-0 right-0 pr-5 flex items-center text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {showPassword ? (
                   <EyeOff className="h-5 w-5" />
@@ -191,56 +180,50 @@ function LoginForm() {
               </button>
             </div>
 
-            {/* Form Actions */}
-            <div className="flex items-center justify-between text-sm px-1">
-              <div className="flex items-center space-x-2.5">
+            <div className="flex items-center justify-between text-sm px-2 pt-1 w-full">
+              <div className="flex items-center space-x-2">
                 <Checkbox
                   id="remember"
-                  disabled={isLoading || googleLoading}
-                  className="rounded-[4px] border-border data-[state=checked]:bg-primary data-[state=unchecked]:bg-primary data-[state=checked]:text-primary-foreground h-4 w-4"
+                  className="rounded border-border data-[state=checked]:bg-primary data-[state=unchecked]:bg-primary data-[state=checked]:text-primary-foreground"
                 />
                 <Label
                   htmlFor="remember"
-                  className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer font-normal"
                 >
                   Remember me
                 </Label>
               </div>
               <Link
                 href="/auth/forgot-password"
-                className="text-primary hover:text-primary/80 font-medium transition-colors shrink-0"
+                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
               >
                 Forgot password?
               </Link>
             </div>
 
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              disabled={isLoading || googleLoading}
-              className="h-14 w-full mt-2 gradient-button text-foreground font-semibold rounded-full hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 text-base sm:text-lg border-0 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-            >
-              {isLoading ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  Signing in...
-                </span>
-              ) : (
-                "Sign In"
-              )}
-            </Button>
+            <div className="pt-2 w-full">
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-6 px-6 gradient-button text-foreground font-semibold rounded-full hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 text-lg border-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                ) : (
+                  "Sign In"
+                )}
+              </Button>
+            </div>
           </form>
 
-          {/* Divider */}
-          <div className="relative flex items-center w-full">
-            <div className="flex-grow border-t border-gray-300/60" />
-            <span className="flex-shrink-0 mx-4 text-muted-foreground text-sm font-medium">
+          <div className="relative flex items-center py-2 w-full">
+            <div className="flex-grow border-t border-gray-300" />
+            <span className="flex-shrink-0 mx-4 text-muted-foreground text-sm">
               Or continue with
             </span>
-            <div className="flex-grow border-t border-gray-300/60" />
+            <div className="flex-grow border-t border-gray-300" />
           </div>
 
-          {/* Google Button */}
           <Button
             type="button"
             variant="outline"
@@ -280,9 +263,8 @@ function LoginForm() {
         </div>
       </div>
 
-      {/* Image Section */}
       <div
-        className="relative z-10 hidden md:block w-1/2 bg-gray-50/50"
+        className="relative z-10 hidden md:block w-1/2"
         style={{
           maskImage: "linear-gradient(to right, transparent 0%, black 15%)",
           WebkitMaskImage:
@@ -296,10 +278,8 @@ function LoginForm() {
             fill
             priority
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-[1500ms] ease-out"
+            className="object-cover group-hover:scale-105 transition-all duration-1000"
           />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
         </div>
       </div>
     </div>
@@ -311,7 +291,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen w-full flex items-center justify-center gradient-bg">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       }
     >

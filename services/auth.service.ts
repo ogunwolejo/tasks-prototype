@@ -39,6 +39,11 @@ export const authApi = {
     return response.data;
   },
 
+  googleLogin: async (token: string): Promise<AuthResponse> => {
+    const response = await api.post<AuthResponse>("/auth/google", { token });
+    return response.data;
+  },
+
    logout: async (): Promise<LogoutResponse> => {
     try {
       const response = await api.post<LogoutResponse>("/auth/logout", {});

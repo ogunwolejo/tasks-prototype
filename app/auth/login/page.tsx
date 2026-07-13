@@ -58,11 +58,12 @@ function LoginForm() {
       return;
     }
 
+    setGoogleLoading(true);
+
     google.accounts.id.initialize({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
       callback: async (credentialResponse: any) => {
         if (credentialResponse?.credential) {
-          setGoogleLoading(true);
           try {
             const result = await authApi.googleLogin(
               credentialResponse.credential,
@@ -87,8 +88,13 @@ function LoginForm() {
     });
 
     google.accounts.id.prompt((notification: any) => {
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        console.log("Google prompt was not displayed or skipped");
+      if (
+        notification.isNotDisplayed() ||
+        notification.isSkippedMoment() ||
+        notification.isDismissedMoment()
+      ) {
+        console.log("Google prompt was not displayed, skipped or dismissed");
+        setGoogleLoading(false);
       }
     });
   };

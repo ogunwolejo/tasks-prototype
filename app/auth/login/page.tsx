@@ -47,44 +47,43 @@ function LoginForm() {
     }
   }, [searchParams, clearUser]);
 
-  const handleGoogleLogin = () => {
-    const google = (window as any).google;
-    if (!google) {
-      toast.error("Google Sign-In is not available");
-      return;
-    }
-    
-    google.accounts.id.initialize({
-      client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-      callback: async (credentialResponse: any) => {
-        if (credentialResponse?.credential) {
-          setGoogleLoading(true);
-          try {
-            const result = await authApi.googleLogin(credentialResponse.credential);
-            if (result.user) {
-              setUser(result.user);
-            }
-            router.push("/dashboard");
-            toast.success(result.message || "Successfully logged in!");
-          } catch (err: any) {
-            toast.error(
-              err?.response?.data?.message || "Google login failed. Please try again."
-            );
-          } finally {
-            setGoogleLoading(false);
+const handleGoogleLogin = () => {
+  const google = (window as any).google;
+  if (!google) {
+    toast.error("Google Sign-In is not available");
+    return;
+  }
+  
+  google.accounts.id.initialize({
+    client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+    callback: async (credentialResponse: any) => {
+      if (credentialResponse?.credential) {
+        setGoogleLoading(true);
+        try {
+          const result = await authApi.googleLogin(credentialResponse.credential);
+          if (result.user) {
+            setUser(result.user);
           }
+          router.push("/dashboard");
+          toast.success(result.message || "Successfully logged in!");
+        } catch (err: any) {
+          const errorMessage = err?.response?.data?.message || "Google login failed";
+          toast.error(errorMessage);
+        } finally {
+          setGoogleLoading(false);
         }
-      },
-      auto_select: false,
-      cancel_on_tap_outside: true,
-    });
-    
-    google.accounts.id.prompt((notification: any) => {
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        console.log("Google prompt was not displayed or skipped");
       }
-    });
-  };
+    },
+    auto_select: false,
+    cancel_on_tap_outside: true,
+  });
+  
+  google.accounts.id.prompt((notification: any) => {
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      console.log("Google prompt was not displayed or skipped");
+    }
+  });
+};
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -54,20 +54,24 @@ export default function EditDailyTaskPage() {
   }, []);
 
   useEffect(() => {
-    setFormData(prev => ({
-      ...prev,
-      taskDates: selectedDates.map(d => format(d, "yyyy-MM-dd")),
-    }));
+    if (selectedDates.length > 0) {
+      setFormData(prev => ({
+        ...prev,
+        taskDates: selectedDates.map(d => format(d, "yyyy-MM-dd")),
+      }));
+    }
   }, [selectedDates]);
 
   const fetchTask = async () => {
     try {
       setLoading(true);
       const data = await dailyTaskApi.getById(taskId);
-      const dates = data.taskDates?.length ? data.taskDates : [new Date().toISOString()];
-      setSelectedDates(dates.map((d: string) => new Date(d)));
+      const dates = data.taskDates?.length
+        ? data.taskDates.map((d: string) => new Date(d))
+        : [new Date()];
+      setSelectedDates(dates);
       setFormData({
-        taskDates: dates,
+        taskDates: data.taskDates?.length ? data.taskDates : [new Date().toISOString().split("T")[0]],
         title: data.title,
         description: data.description,
         filesChanged: data.filesChanged.length ? data.filesChanged : [""],
@@ -113,13 +117,13 @@ export default function EditDailyTaskPage() {
     if (!formData.title.trim()) return toast.error("Task title is required");
     if (!formData.description.trim()) return toast.error("Description is required");
     if (!formData.result.trim()) return toast.error("Result is required");
-    if (formData.taskDates.filter(d => d).length === 0) return toast.error("Please select at least one date");
+    if (selectedDates.length === 0) return toast.error("Please select at least one date");
 
     try {
       setSaving(true);
       const payload = {
         ...formData,
-        taskDates: formData.taskDates.filter(d => d),
+        taskDates: selectedDates.map(d => format(d, "yyyy-MM-dd")),
         filesChanged: formData.filesChanged.filter(f => f.trim()),
         commits: formData.commits.filter(c => c.trim()),
         projectId: formData.projectId || undefined,
@@ -180,7 +184,7 @@ export default function EditDailyTaskPage() {
                           {selectedDates.length === 0 
                             ? "Select dates" 
                             : selectedDates.length === 1 
-                              ? format(selectedDates[0], "MMM d, yyyy")
+                              ? format(selectedDates[0], "MMMM d, yyyy")
                               : `${selectedDates.length} days selected`}
                         </span>
                       </div>
@@ -188,21 +192,23 @@ export default function EditDailyTaskPage() {
                     </button>
                     {selectedDates.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-2">
-                        {selectedDates.map((date, i) => (
-                          <Badge key={i} className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs gap-1">
-                            {format(date, "MMM d")}
-                            <button 
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedDates(selectedDates.filter((_, index) => index !== i));
-                              }} 
-                              className="hover:text-red-500 ml-0.5"
-                            >
-                              ×
-                            </button>
-                          </Badge>
-                        ))}
+                        {selectedDates
+                          .sort((a, b) => a.getTime() - b.getTime())
+                          .map((date, i) => (
+                            <Badge key={i} className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs gap-1">
+                              {format(date, "MMM d")}
+                              <button 
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedDates(prev => prev.filter((_, index) => index !== i));
+                                }} 
+                                className="hover:text-red-500 ml-0.5"
+                              >
+                                ×
+                              </button>
+                            </Badge>
+                          ))}
                       </div>
                     )}
                     {showDatePicker && (
@@ -210,6 +216,8 @@ export default function EditDailyTaskPage() {
                         <style>{`
                           .rdp { --rdp-accent-color: #8a9df0; --rdp-background-color: #E3D7FF; }
                           .rdp-day_selected { background: linear-gradient(135deg, #8a9df0, #a78bfa) !important; color: white !important; }
+                          .rdp-day { border-radius: 0.75rem; }
+                          .rdp-day_button { border-radius: 0.75rem !important; border: none !important; }
                         `}</style>
                         <DayPicker 
                           mode="multiple" 
@@ -229,7 +237,7 @@ export default function EditDailyTaskPage() {
                             onClick={() => { setSelectedDates([]); setShowDatePicker(false); }} 
                             className="text-xs text-red-400 hover:text-red-600"
                           >
-                            Clear
+                            Clear All
                           </button>
                         </div>
                       </div>

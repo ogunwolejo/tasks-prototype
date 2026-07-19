@@ -272,7 +272,7 @@ export default function EditDailyTaskPage() {
                     <Button type="button" variant="ghost" size="icon" onClick={() => removeArrayItem("filesChanged", index)} className="text-slate-400 hover:text-red-500 rounded-xl self-end sm:self-auto" disabled={saving}><Trash2 size={16} /></Button>
                   </div>
                 ))}
-                <Button type="button" variant="ghost" onClick={() => addArrayItem("filesChanged")} className="text-[#8a9df0] rounded-xl text-sm" disabled={saving}><Plus size={16} className="mr-1" />Add file</Button>
+                <Button type="button" variant="ghost" onClick={() => addArrayItem("filesChanged")} className="text-[#8a9cea] rounded-xl text-sm" disabled={saving}><Plus size={16} className="mr-1" />Add file</Button>
               </div>
 
               <div className="space-y-2 w-full">
@@ -312,7 +312,7 @@ export default function EditDailyTaskPage() {
                   </div>
                 </div>
               </div>
-
+               
               <div className="pt-4 flex flex-col sm:flex-row gap-3 sm:justify-end w-full">
                 <Button type="button" variant="ghost" onClick={() => router.back()} className="rounded-xl h-10 text-sm w-full sm:w-auto" disabled={saving}>Cancel</Button>
                 <Button type="submit" disabled={saving} className="bg-gradient-to-r from-[#8a9df0] to-[#F995E1] text-white rounded-xl h-10 text-sm gap-2 shadow-md hover:opacity-90 w-full sm:w-auto">

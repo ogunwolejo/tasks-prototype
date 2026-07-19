@@ -119,11 +119,12 @@ const fetchMyWeeklyData = async () => {
       
       
       const tasks = allTasks.filter((t: any) => {
-        const d = new Date(t.taskDate);
-        const inRange = d >= start && d <= end;
-        if (!inRange) console.log("Task out of range:", t.taskDate, d, start, end);
-        return inRange;
-      });
+  if (!t.taskDates || t.taskDates.length === 0) return false;
+  return t.taskDates.some((d: string) => {
+    const date = new Date(d);
+    return date >= start && date <= end;
+  });
+});
       
       const issues = allIssues.filter((i: any) => {
         return new Date(i.issueDate) >= start && new Date(i.issueDate) <= end;

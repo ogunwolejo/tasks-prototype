@@ -14,7 +14,7 @@ export interface SummaryTask {
   id: string;
   title: string;
   status: string;
-  taskDate: string;
+  taskDates: string[];
   user: {
     id: string;
     firstName: string;

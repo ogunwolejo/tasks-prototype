@@ -6,7 +6,7 @@ export interface DailyTask {
   userId: string;
   projectId?: string | null;
   technicalRoleId?: string | null;
-  taskDate: string;
+  taskDates: string[];
   taskNumber: number;
   title: string;
   description: string;
@@ -34,7 +34,7 @@ export interface DailyTask {
 }
 
 export interface CreateDailyTaskDto {
-  taskDate: string;
+  taskDates: string[];
   title: string;
   description: string;
   filesChanged: string[];
@@ -49,7 +49,7 @@ export interface CreateDailyTaskDto {
 }
 
 export interface UpdateDailyTaskDto {
-  taskDate?: string;
+  taskDates?: string[];
   title?: string;
   description?: string;
   filesChanged?: string[];

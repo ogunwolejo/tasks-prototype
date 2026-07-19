@@ -174,9 +174,13 @@ export default function DailyTaskDetailPage() {
                 </div>
                 <h2 className="text-2xl font-bold text-slate-800 mb-2 break-words">{task.title}</h2>
                 <div className="flex items-center gap-2 text-sm text-slate-500 flex-wrap">
-                  <Calendar size={14} />
-                  <span>{new Date(task.taskDate).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
-                </div>
+  <Calendar size={14} />
+  {task.taskDates?.map((date, i) => (
+    <Badge key={i} className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs">
+      {new Date(date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+    </Badge>
+  ))}
+</div>
               </div>
             </div>
 

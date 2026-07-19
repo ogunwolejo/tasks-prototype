@@ -138,14 +138,17 @@ export default function DailyTasksPage() {
 
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-3">
-                        <span className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Calendar size={12} />
-                          {new Date(task.taskDate).toLocaleDateString("en-US", {
-                            weekday: "long",
-                            month: "short",
-                            day: "numeric"
-                          })}
-                        </span>
+                          {task.taskDates?.slice(0, 3).map((date, i) => (
+                            <span key={i} className="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                              {new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                            </span>
+                          ))}
+                          {task.taskDates && task.taskDates.length > 3 && (
+                            <span className="text-slate-400 text-[10px]">+{task.taskDates.length - 3} more</span>
+                          )}
+                        </div>
                         {task.project && (
                           <span className="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs font-medium">
                             {task.project.name}

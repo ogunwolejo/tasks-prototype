@@ -16,7 +16,7 @@ import { format } from "date-fns";
 import "react-day-picker/dist/style.css";
 import {
   ArrowLeft, Plus, Trash2, Loader2, Upload, File, Image, Video, X,
-  Paperclip, FolderKanban, Calendar,
+  Paperclip, FolderKanban, Calendar, ChevronDown,
   AlertCircle,
 } from "lucide-react";
 
@@ -43,9 +43,10 @@ export default function NewDailyTaskPage() {
   const [showProjectDropdown, setShowProjectDropdown] = useState(false);
   const [selectedProjectName, setSelectedProjectName] = useState("No project");
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDates, setSelectedDates] = useState<Date[]>([new Date()]);
 
   const [formData, setFormData] = useState({
-    taskDate: new Date().toISOString().split("T")[0],
+    taskDates: [new Date().toISOString().split("T")[0]],
     title: "",
     description: "",
     filesChanged: [""],
@@ -57,7 +58,12 @@ export default function NewDailyTaskPage() {
     issueStatus: "OPEN" as "OPEN" | "RESOLVED" | "BLOCKED",
   });
 
-  const selectedDate = new Date(formData.taskDate + "T00:00:00");
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      taskDates: selectedDates.map(d => format(d, "yyyy-MM-dd")),
+    }));
+  }, [selectedDates]);
 
   useEffect(() => { fetchProjects(); }, []);
   useEffect(() => {
@@ -91,11 +97,11 @@ export default function NewDailyTaskPage() {
     if (!formData.description.trim()) return toast.error("Description is required");
     if (!formData.result.trim()) return toast.error("Result is required");
     if (!formData.projectId) return toast.error("Please select a project"); 
+    if (formData.taskDates.length === 0) return toast.error("Please select at least one date");
     try {
       setSaving(true);
       await dailyTaskApi.create({
-        taskDate: formData.taskDate,
-        taskNumber: 1,
+        taskDates: formData.taskDates,
         title: formData.title,
         description: formData.description,
         filesChanged: formData.filesChanged.filter((f) => f.trim()),
@@ -136,31 +142,71 @@ export default function NewDailyTaskPage() {
           <form onSubmit={handleSubmit} className="space-y-5 w-full">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
               <div className="space-y-1.5 w-full relative" ref={datePickerRef}>
-                <label className="text-xs font-medium text-slate-500 ml-0.5">Date</label>
+                <label className="text-xs font-medium text-slate-500 ml-0.5">Task Dates <span className="text-red-400">*</span></label>
                 <div className="relative w-full">
-                  <button type="button" onClick={() => setShowDatePicker(!showDatePicker)} disabled={saving}
-                    className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all shadow-sm">
-                    <div className="flex items-center gap-2 min-w-0"><Calendar size={16} className="text-[#8a9df0] shrink-0" /><span className="truncate">{format(selectedDate, "EEEE, MMMM d, yyyy")}</span></div>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={`transition-transform duration-200 flex-shrink-0 ${showDatePicker ? "rotate-180" : ""}`}><path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#8a9df0]"/></svg>
+                  <button 
+                    type="button" 
+                    onClick={() => setShowDatePicker(!showDatePicker)} 
+                    disabled={saving}
+                    className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all shadow-sm"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Calendar size={16} className="text-[#8a9df0] shrink-0" />
+                      <span className="truncate">
+                        {selectedDates.length === 0 
+                          ? "Select dates" 
+                          : selectedDates.length === 1 
+                            ? format(selectedDates[0], "MMM d, yyyy")
+                            : `${selectedDates.length} days selected`}
+                      </span>
+                    </div>
+                    <ChevronDown size={16} className={`transition-transform duration-200 flex-shrink-0 ${showDatePicker ? "rotate-180" : ""}`} />
                   </button>
+                  {selectedDates.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {selectedDates.map((date, i) => (
+                        <Badge key={i} className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs gap-1">
+                          {format(date, "MMM d")}
+                          <button 
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedDates(selectedDates.filter((_, index) => index !== i));
+                            }} 
+                            className="hover:text-red-500 ml-0.5"
+                          >
+                            ×
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                   {showDatePicker && (
-                    <div className="absolute z-50 mt-2 left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 w-[calc(100vw-2rem)] sm:w-auto max-w-[320px] sm:max-w-none">
-                      <div className="bg-white rounded-2xl shadow-2xl p-3 sm:p-4 border border-white/80 rdp-glass-wrapper overflow-x-auto hide-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] flex justify-center">
-                        <style jsx global>{`
-                          .rdp-glass-wrapper { --rdp-accent-color: hsl(257, 100%, 92%); --rdp-background-color: hsl(257, 100%, 92%); }
-                          .rdp-glass-wrapper .rdp-root { --rdp-font-family: var(--font-sans, 'Fredoka', sans-serif); --rdp-cell-size: 2.5rem; }
-                          @media (max-width: 640px) { .rdp-glass-wrapper .rdp-root { --rdp-cell-size: 2.1rem; font-size: 0.875rem; } }
-                          .rdp-glass-wrapper .rdp-month_caption { color: hsl(222, 47%, 31%); font-weight: 600; }
-                          .rdp-glass-wrapper .rdp-weekday { color: hsl(215, 16%, 47%); font-size: 0.75rem; font-weight: 500; }
-                          .rdp-glass-wrapper .rdp-day { color: hsl(222, 47%, 31%); border-radius: 0.75rem; transition: all 0.2s; }
-                          .rdp-glass-wrapper .rdp-day:hover { background: hsla(257, 100%, 92%, 0.3); }
-                          .rdp-glass-wrapper .rdp-selected { background: linear-gradient(135deg, hsl(257, 100%, 92%), hsl(243, 73%, 91%)) !important; color: hsl(257, 40%, 30%) !important; font-weight: 700 !important; }
-                          .rdp-glass-wrapper .rdp-today { background: hsla(308, 71%, 89%, 0.4) !important; color: hsl(308, 40%, 30%) !important; font-weight: 600 !important; }
-                          .rdp-glass-wrapper .rdp-chevron { fill: hsl(257, 100%, 75%); }
-                          .rdp-glass-wrapper .rdp-day_button { border-radius: 0.75rem !important; border: none !important; }
-                          .rdp-glass-wrapper .rdp-outside { opacity: 0.3; }
-                        `}</style>
-                        <DayPicker mode="single" selected={selectedDate} onSelect={(date) => { if (date) { setFormData({ ...formData, taskDate: format(date, "yyyy-MM-dd") }); setShowDatePicker(false); } }} />
+                    <div className="absolute z-50 mt-2 left-0 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl p-4 border border-white/80">
+                      <style>{`
+                        .rdp { --rdp-accent-color: #8a9df0; --rdp-background-color: #E3D7FF; }
+                        .rdp-day_selected { background: linear-gradient(135deg, #8a9df0, #a78bfa) !important; color: white !important; }
+                      `}</style>
+                      <DayPicker 
+                        mode="multiple" 
+                        selected={selectedDates} 
+                        onSelect={(dates) => setSelectedDates(dates || [])} 
+                      />
+                      <div className="flex justify-between pt-3 border-t border-slate-100 mt-3">
+                        <button 
+                          type="button" 
+                          onClick={() => setShowDatePicker(false)} 
+                          className="text-xs text-slate-400 hover:text-slate-600"
+                        >
+                          Done
+                        </button>
+                        <button 
+                          type="button" 
+                          onClick={() => { setSelectedDates([]); setShowDatePicker(false); }} 
+                          className="text-xs text-red-400 hover:text-red-600"
+                        >
+                          Clear
+                        </button>
                       </div>
                     </div>
                   )}

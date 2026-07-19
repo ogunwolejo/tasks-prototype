@@ -11,7 +11,11 @@ export const dailyTaskApi = {
   create: async (data: any, files?: File[]): Promise<DailyTask> => {
     const formData = new FormData();
     
-    const { taskNumber, ...restData } = data;
+    const { taskNumber, taskDates, ...restData } = data;
+
+    if (taskDates && Array.isArray(taskDates)) {
+      taskDates.forEach((date: string) => formData.append("taskDates", date));
+    }
 
     Object.entries(restData).forEach(([key, value]) => {
       if (Array.isArray(value)) {

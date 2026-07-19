@@ -104,8 +104,7 @@ export default function AssignTaskPage() {
     try {
       setSaving(true);
       await dailyTaskApi.create({
-        taskDate: new Date().toISOString().split("T")[0],
-        taskNumber: 1,
+        taskDates: [new Date().toISOString().split("T")[0]],
         title: formData.title,
         description: formData.description || "",
         filesChanged: [],

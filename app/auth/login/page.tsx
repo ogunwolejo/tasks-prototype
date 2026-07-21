@@ -99,30 +99,29 @@ function LoginForm() {
     });
   };
 
-const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!email || !password) {
-    toast.error("Please enter both email and password.");
-    return;
-  }
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      toast.error("Please enter both email and password.");
+      return;
+    }
 
-  setIsLoading(true);
-  try {
-    const response = await authApi.login({ email, password });
-    if (response.user) setUser(response.user);
-    
-    toast.success(response.message || "Successfully logged in!");
-    
-    window.location.href = "/dashboard";
-  } catch (error: any) {
-    toast.error(
-      error?.response?.data?.message ||
-        "Invalid credentials. Please try again.",
-    );
-  } finally {
-    setIsLoading(false);
-  }
-};
+    setIsLoading(true);
+    try {
+      const response = await authApi.login({ email, password });
+      if (response.user) setUser(response.user);
+      router.push("/dashboard");
+      router.refresh();
+      toast.success(response.message || "Successfully logged in!");
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message ||
+          "Invalid credentials. Please try again.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen w-full flex font-sans overflow-hidden relative gradient-bg">

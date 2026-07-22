@@ -10,7 +10,10 @@ import { dailyIssueApi } from "@/services/daily-issue.service";
 import { projectApi } from "@/services/project.service";
 import { Project } from "@/types/project.types";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Loader2, AlertCircle, FolderKanban, ChevronDown, MapPin, Zap, Lightbulb } from "lucide-react";
+import { DayPicker } from "react-day-picker";
+import { format } from "date-fns";
+import "react-day-picker/dist/style.css";
+import { ArrowLeft, Plus, Loader2, AlertCircle, FolderKanban, ChevronDown, MapPin, Zap, Lightbulb, Calendar } from "lucide-react";
 
 const inputCls =
   "bg-white/60 border border-white/70 rounded-xl h-11 text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 focus-visible:border-[#8a9df0]/50 transition-all placeholder:text-slate-300";
@@ -22,8 +25,12 @@ export default function NewIssuePage() {
   const [showProjectDropdown, setShowProjectDropdown] = useState(false);
   const [selectedProjectName, setSelectedProjectName] = useState("No project");
   const projectRef = useRef<HTMLDivElement>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+  const [selectedDates, setSelectedDates] = useState<Date[]>([new Date()]);
 
   const [formData, setFormData] = useState({
+    issueDates: [new Date().toISOString().split("T")[0]],
     issue: "",
     location: "",
     impact: "",
@@ -36,10 +43,17 @@ export default function NewIssuePage() {
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (projectRef.current && !projectRef.current.contains(e.target as Node)) setShowProjectDropdown(false);
+      if (datePickerRef.current && !datePickerRef.current.contains(e.target as Node)) setShowDatePicker(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      issueDates: selectedDates.map(d => format(d, "yyyy-MM-dd")),
+    }));
+  }, [selectedDates]);
   useEffect(() => {
     if (formData.projectId) {
       const p = projects.find(x => x.id === formData.projectId);
@@ -60,7 +74,7 @@ export default function NewIssuePage() {
       setSaving(true);
       await dailyIssueApi.create({
         ...formData,
-        issueDate: new Date().toISOString(),
+        issueDates: selectedDates.map(d => format(d, "yyyy-MM-dd")),
         projectId: formData.projectId || undefined,
       });
       toast.success("Issue created successfully");
@@ -92,44 +106,118 @@ export default function NewIssuePage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5 w-full">
-              <div className="space-y-1.5 w-full" ref={projectRef}>
-                <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
-                  <FolderKanban size={12} className="text-blue-400" />
-                  Project
-                </label>
-                <div className="relative w-full">
-                  <button
-                    type="button"
-                    onClick={() => setShowProjectDropdown(!showProjectDropdown)}
-                    disabled={saving}
-                    className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all"
-                  >
-                    <span className={!formData.projectId ? "text-slate-400" : ""}>
-                      {selectedProjectName}
-                    </span>
-                    <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
-                  </button>
-                  {showProjectDropdown && (
-                    <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                      <button
-                        type="button"
-                        onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }}
-                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100"
-                      >
-                        No project
-                      </button>
-                      {projects.map((p) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <div className="space-y-1.5 w-full relative" ref={datePickerRef}>
+                  <label className="text-xs font-medium text-slate-500 ml-0.5">Issue Dates <span className="text-red-400">*</span></label>
+                  <div className="relative w-full">
+                    <button 
+                      type="button" 
+                      onClick={() => setShowDatePicker(!showDatePicker)} 
+                      disabled={saving}
+                      className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all shadow-sm"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Calendar size={16} className="text-[#8a9df0] shrink-0" />
+                        <span className="truncate">
+                          {selectedDates.length === 0 
+                            ? "Select dates" 
+                            : selectedDates.length === 1 
+                              ? format(selectedDates[0], "MMM d, yyyy")
+                              : `${selectedDates.length} days selected`}
+                        </span>
+                      </div>
+                      <ChevronDown size={16} className={`transition-transform duration-200 flex-shrink-0 ${showDatePicker ? "rotate-180" : ""}`} />
+                    </button>
+                    {selectedDates.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {selectedDates.map((date, i) => (
+                          <Badge key={i} className="bg-[#8a9df0]/10 text-[#8a9df0] border-0 text-xs gap-1">
+                            {format(date, "MMM d")}
+                            <button 
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedDates(selectedDates.filter((_, index) => index !== i));
+                              }} 
+                              className="hover:text-red-500 ml-0.5"
+                            >
+                              ×
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    {showDatePicker && (
+                      <div className="absolute z-50 mt-2 left-0 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl p-4 border border-white/80">
+                        <style>{`
+                          .rdp { --rdp-accent-color: #8a9df0; --rdp-background-color: #E3D7FF; }
+                          .rdp-day_selected { background: linear-gradient(135deg, #8a9df0, #a78bfa) !important; color: white !important; }
+                        `}</style>
+                        <DayPicker 
+                          mode="multiple" 
+                          selected={selectedDates} 
+                          onSelect={(dates) => setSelectedDates(dates || [])} 
+                        />
+                        <div className="flex justify-between pt-3 border-t border-slate-100 mt-3">
+                          <button 
+                            type="button" 
+                            onClick={() => setShowDatePicker(false)} 
+                            className="text-xs text-slate-400 hover:text-slate-600"
+                          >
+                            Done
+                          </button>
+                          <button 
+                            type="button" 
+                            onClick={() => { setSelectedDates([]); setShowDatePicker(false); }} 
+                            className="text-xs text-red-400 hover:text-red-600"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 w-full" ref={projectRef}>
+                  <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
+                    <FolderKanban size={12} className="text-blue-400" />
+                    Project
+                  </label>
+                  <div className="relative w-full">
+                    <button
+                      type="button"
+                      onClick={() => setShowProjectDropdown(!showProjectDropdown)}
+                      disabled={saving}
+                      className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all"
+                    >
+                      <span className={!formData.projectId ? "text-slate-400" : ""}>
+                        {selectedProjectName}
+                      </span>
+                      <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
+                    </button>
+                    {showProjectDropdown && (
+                      <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         <button
-                          key={p.id}
                           type="button"
-                          onClick={() => { setFormData({ ...formData, projectId: p.id }); setShowProjectDropdown(false); }}
-                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100 last:border-0"
+                          onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }}
+                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100"
                         >
-                          {p.name}
+                          No project
                         </button>
-                      ))}
-                    </div>
-                  )}
+                        {projects.map((p) => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => { setFormData({ ...formData, projectId: p.id }); setShowProjectDropdown(false); }}
+                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100 last:border-0"
+                          >
+                            {p.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 

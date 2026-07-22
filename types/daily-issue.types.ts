@@ -5,7 +5,7 @@ export interface DailyIssue {
   userId: string;
   projectId?: string | null;
   technicalRoleId?: string | null;
-  issueDate: string;
+  issueDates: string[];
   issue: string;
   location: string;
   impact: string;
@@ -14,10 +14,21 @@ export interface DailyIssue {
   weeklyReportId?: string | null;
   createdAt: string;
   updatedAt: string;
+  project?: {
+    id: string;
+    name: string;
+    ownerId: string;
+  };
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email?: string;
+  };
 }
 
 export interface CreateDailyIssueDto {
-  issueDate: string;
+  issueDates: string[];
   issue: string;
   location: string;
   impact: string;
@@ -28,7 +39,7 @@ export interface CreateDailyIssueDto {
 }
 
 export interface UpdateDailyIssueDto {
-  issueDate?: string;
+  issueDates?: string[];
   issue?: string;
   location?: string;
   impact?: string;

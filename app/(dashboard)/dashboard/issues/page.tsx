@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { dailyIssueApi } from "@/services/daily-issue.service";
 import { DailyIssue } from "@/types/daily-issue.types";
 import { toast } from "sonner";
-import { Plus, AlertTriangle, Loader2, CheckCircle2, Ban, Clock, MapPin, Sparkles } from "lucide-react";
+import { Plus, AlertTriangle, Loader2, CheckCircle2, Ban, Clock, MapPin, Sparkles, Calendar } from "lucide-react";
 
 export default function IssuesPage() {
   const [issues, setIssues] = useState<DailyIssue[]>([]);
@@ -100,14 +100,17 @@ export default function IssuesPage() {
 
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-3">
-                        <span className="flex items-center gap-1.5">
-                          <Clock size={12} />
-                          {new Date(issue.createdAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Calendar size={12} />
+                          {issue.issueDates?.slice(0, 3).map((date, i) => (
+                            <span key={i} className="bg-orange-50 text-orange-700 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                              {new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                            </span>
+                          ))}
+                          {issue.issueDates && issue.issueDates.length > 3 && (
+                            <span className="text-slate-400 text-[10px]">+{issue.issueDates.length - 3} more</span>
+                          )}
+                        </div>
                         {issue.location && (
                           <span className="flex items-center gap-1.5">
                             <MapPin size={12} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -517,31 +518,33 @@ function SummaryPage() {
                   <div className="flex flex-col items-center py-12 text-slate-400"><CheckCircle2 size={40} className="text-emerald-300 mb-3" /><p className="text-sm">No tasks found</p></div>
                 ) : (
                   <div className="space-y-2">
-                  {data.tasks.map((task: SummaryTask) => (
-  <div key={task.id} className="bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:border-emerald-200/50 hover:shadow-sm transition-all w-full">
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full">
-      <div className="flex-1 min-w-0">
-        <p className="font-medium text-sm text-slate-800 truncate">{task.title}</p>
-        <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
-          <span className="flex items-center gap-1"><User size={10} className="text-[#8a9df0]" />{task.user.firstName} {task.user.lastName}</span>
-          {task.project && <span className="flex items-center gap-1"><FolderKanban size={10} className="text-cyan-500" />{task.project.name}</span>}
-          <div className="flex items-center gap-1">
-            <Calendar size={10} className="text-[#F995E1]" />
-            {task.taskDates?.slice(0, 3).map((date, i) => (
-              <span key={i} className="bg-[#F995E1]/10 text-[#c73e8d] px-1 rounded text-[10px]">
-                {new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-              </span>
-            ))}
-            {task.taskDates?.length > 3 && (
-              <span className="text-slate-400 text-[10px]">+{task.taskDates.length - 3}</span>
-            )}
-          </div>
-        </div>
-      </div>
-      <Badge className={`${statusBaseColors[task.status] || ""} border text-[11px] shrink-0`}>{task.status.replace(/_/g, " ")}</Badge>
-    </div>
-  </div>
-))}
+                    {data.tasks.map((task: SummaryTask) => (
+                      <Link key={task.id} href={`/dashboard/daily-tasks/${task.id}`} className="block w-full">
+                        <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:border-emerald-200/50 hover:shadow-sm transition-all w-full cursor-pointer">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full">
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-sm text-slate-800 truncate">{task.title}</p>
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
+                                <span className="flex items-center gap-1"><User size={10} className="text-[#8a9df0]" />{task.user.firstName} {task.user.lastName}</span>
+                                {task.project && <span className="flex items-center gap-1"><FolderKanban size={10} className="text-cyan-500" />{task.project.name}</span>}
+                                <div className="flex items-center gap-1">
+                                  <Calendar size={10} className="text-[#F995E1]" />
+                                  {task.taskDates?.slice(0, 3).map((date, i) => (
+                                    <span key={i} className="bg-[#F995E1]/10 text-[#c73e8d] px-1 rounded text-[10px]">
+                                      {new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                    </span>
+                                  ))}
+                                  {task.taskDates?.length > 3 && (
+                                    <span className="text-slate-400 text-[10px]">+{task.taskDates.length - 3}</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                            <Badge className={`${statusBaseColors[task.status] || ""} border text-[11px] shrink-0`}>{task.status.replace(/_/g, " ")}</Badge>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
                   </div>
                 )
               )}
@@ -552,19 +555,21 @@ function SummaryPage() {
                 ) : (
                   <div className="space-y-2">
                     {data.tickets.map((ticket: SummaryTicket) => (
-                      <div key={ticket.id} className="bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:border-purple-200/50 hover:shadow-sm transition-all w-full">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2"><span className="text-[11px] font-mono font-bold text-[#a78bfa] bg-purple-50 px-1.5 py-0.5 rounded shrink-0">#{ticket.ticketNumber}</span><p className="font-medium text-sm text-slate-800 truncate">{ticket.title}</p></div>
-                            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
-                              <span className="flex items-center gap-1"><User size={10} className="text-[#8a9df0]" />{ticket.requester.firstName} {ticket.requester.lastName}</span>
-                              {ticket.assignee && <span className="flex items-center gap-1">→ <User size={10} className="text-amber-500" />{ticket.assignee.firstName} {ticket.assignee.lastName}</span>}
-                              {ticket.project && <span className="flex items-center gap-1"><FolderKanban size={10} className="text-cyan-500" />{ticket.project.name}</span>}
+                      <Link key={ticket.id} href={`/dashboard/tickets/${ticket.id}`} className="block w-full">
+                        <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:border-purple-200/50 hover:shadow-sm transition-all w-full cursor-pointer">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2"><span className="text-[11px] font-mono font-bold text-[#a78bfa] bg-purple-50 px-1.5 py-0.5 rounded shrink-0">#{ticket.ticketNumber}</span><p className="font-medium text-sm text-slate-800 truncate">{ticket.title}</p></div>
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
+                                <span className="flex items-center gap-1"><User size={10} className="text-[#8a9df0]" />{ticket.requester.firstName} {ticket.requester.lastName}</span>
+                                {ticket.assignee && <span className="flex items-center gap-1">→ <User size={10} className="text-amber-500" />{ticket.assignee.firstName} {ticket.assignee.lastName}</span>}
+                                {ticket.project && <span className="flex items-center gap-1"><FolderKanban size={10} className="text-cyan-500" />{ticket.project.name}</span>}
+                              </div>
                             </div>
+                            <Badge className={`${statusBaseColors[ticket.status] || ""} border text-[11px] shrink-0`}>{ticket.status.replace(/_/g, " ")}</Badge>
                           </div>
-                          <Badge className={`${statusBaseColors[ticket.status] || ""} border text-[11px] shrink-0`}>{ticket.status.replace(/_/g, " ")}</Badge>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 )
@@ -576,19 +581,21 @@ function SummaryPage() {
                 ) : (
                   <div className="space-y-2">
                     {data.issues.map((issue: SummaryIssue) => (
-                      <div key={issue.id} className="bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:border-[#F995E1]/30 hover:shadow-sm transition-all w-full">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full">
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm text-slate-800 truncate">{issue.issue}</p>
-                            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
-                              <span className="flex items-center gap-1"><User size={10} className="text-[#8a9df0]" />{issue.user.firstName} {issue.user.lastName}</span>
-                              {issue.project && <span className="flex items-center gap-1"><FolderKanban size={10} className="text-cyan-500" />{issue.project.name}</span>}
-                              <span className="flex items-center gap-1"><Calendar size={10} className="text-[#F995E1]" />{new Date(issue.issueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+                      <Link key={issue.id} href={`/dashboard/issues/${issue.id}`} className="block w-full">
+                        <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-3 sm:p-4 border border-white/60 hover:border-[#F995E1]/30 hover:shadow-sm transition-all w-full cursor-pointer">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full">
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-sm text-slate-800 truncate">{issue.issue}</p>
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
+                                <span className="flex items-center gap-1"><User size={10} className="text-[#8a9df0]" />{issue.user.firstName} {issue.user.lastName}</span>
+                                {issue.project && <span className="flex items-center gap-1"><FolderKanban size={10} className="text-cyan-500" />{issue.project.name}</span>}
+                                <span className="flex items-center gap-1"><Calendar size={10} className="text-[#F995E1]" />{new Date(issue.issueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+                              </div>
                             </div>
+                            <Badge className={`${statusBaseColors[issue.status] || ""} border text-[11px] shrink-0`}>{issue.status.replace(/_/g, " ")}</Badge>
                           </div>
-                          <Badge className={`${statusBaseColors[issue.status] || ""} border text-[11px] shrink-0`}>{issue.status.replace(/_/g, " ")}</Badge>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 )

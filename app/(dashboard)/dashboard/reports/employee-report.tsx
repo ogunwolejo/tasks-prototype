@@ -117,23 +117,29 @@ const fetchMyWeeklyData = async () => {
       const allIssues: any[] = (issuesRes as any)?.data || issuesRes || [];
       const ticketList: any[] = Array.isArray(ticketsRes) ? ticketsRes : ((ticketsRes as any)?.data || []);
       
-      
+      // FIXED: Filter tasks by taskDates array
       const tasks = allTasks.filter((t: any) => {
-  if (!t.taskDates || t.taskDates.length === 0) return false;
-  return t.taskDates.some((d: string) => {
-    const date = new Date(d);
-    return date >= start && date <= end;
-  });
-});
+        if (!t.taskDates || t.taskDates.length === 0) return false;
+        return t.taskDates.some((d: string) => {
+          const date = new Date(d);
+          return date >= start && date <= end;
+        });
+      });
       
+      // FIXED: Filter issues by issueDates array (was using i.issueDate which doesn't exist)
       const issues = allIssues.filter((i: any) => {
-        return new Date(i.issueDate) >= start && new Date(i.issueDate) <= end;
+        if (!i.issueDates || i.issueDates.length === 0) return false;
+        return i.issueDates.some((d: string) => {
+          const date = new Date(d);
+          return date >= start && date <= end;
+        });
       });
       
+      // FIXED: Filter tickets by createdAt (registration date) instead of updatedAt
       const thisWeekTickets = ticketList.filter((t: any) => {
-        return new Date(t.updatedAt || t.createdAt) >= start && new Date(t.updatedAt || t.createdAt) <= end;
+        const ticketDate = new Date(t.createdAt);
+        return ticketDate >= start && ticketDate <= end;
       });
-      
       
       setMyTasks(tasks);
       setMyIssues(issues);

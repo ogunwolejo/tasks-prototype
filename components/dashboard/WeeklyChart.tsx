@@ -15,7 +15,6 @@ const DetailModal = ({ data, onClose }: { data: any, onClose: () => void }) => {
 
   useEffect(() => { 
     setMounted(true); 
-    // Prevent background scrolling when modal is open
     document.body.style.overflow = "hidden";
     return () => {
       setMounted(false);
@@ -50,7 +49,6 @@ const DetailModal = ({ data, onClose }: { data: any, onClose: () => void }) => {
           </div>
         </div>
 
-        {/* Hidden scrollbar with fully responsive layout */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           
           <div className="grid grid-cols-3 gap-3">
@@ -222,13 +220,25 @@ const DetailModal = ({ data, onClose }: { data: any, onClose: () => void }) => {
                           "bg-yellow-100 text-yellow-700"
                         }`}>{issue.status}</span>
                       </div>
+                      
                       <div className="flex items-center gap-2 mt-1.5 text-slate-500 text-[10px]">
                         <FolderKanban size={10} />
                         <span className="truncate">{issue.projectName}</span>
                         <span className="text-slate-300">•</span>
                         <User size={10} />
-                        <span className="truncate">{issue.userName || "Unknown"}</span>
+                        <span className="truncate">
+                          Created by: {issue.userName || "Unknown"}
+                        </span>
                       </div>
+                      
+                      {issue.resolvedByName && (
+                        <div className="flex items-center gap-2 mt-1 text-green-600 text-[10px]">
+                          <CheckCircle2 size={10} />
+                          <span className="truncate">
+                            Resolved by: {issue.resolvedByName}
+                          </span>
+                        </div>
+                      )}
                     </Link>
                   ) : (
                     <div key={i} className="bg-pink-50/50 rounded-xl p-3 text-xs border border-pink-100/50">
@@ -241,13 +251,25 @@ const DetailModal = ({ data, onClose }: { data: any, onClose: () => void }) => {
                           "bg-yellow-100 text-yellow-700"
                         }`}>{issue.status}</span>
                       </div>
+                      
                       <div className="flex items-center gap-2 mt-1.5 text-slate-500 text-[10px]">
                         <FolderKanban size={10} />
                         <span className="truncate">{issue.projectName}</span>
                         <span className="text-slate-300">•</span>
                         <User size={10} />
-                        <span className="truncate">{issue.userName || "Unknown"}</span>
+                        <span className="truncate">
+                          Created by: {issue.userName || "Unknown"}
+                        </span>
                       </div>
+                      
+                      {issue.resolvedByName && (
+                        <div className="flex items-center gap-2 mt-1 text-green-600 text-[10px]">
+                          <CheckCircle2 size={10} />
+                          <span className="truncate">
+                            Resolved by: {issue.resolvedByName}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   )
                 ))}
@@ -273,7 +295,7 @@ const DetailModal = ({ data, onClose }: { data: any, onClose: () => void }) => {
 export function WeeklyChart() {
   const [data, setData] = useState<WeeklyChartData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedDayData, setSelectedDayData] = useState<any>(null); // State for modal
+  const [selectedDayData, setSelectedDayData] = useState<any>(null);
 
   useEffect(() => { fetchData(); }, []);
 
@@ -287,7 +309,6 @@ export function WeeklyChart() {
   };
 
   const handleBarClick = (barData: any) => {
-    // Recharts wraps the data item inside payload
     setSelectedDayData(barData.payload);
   };
 
@@ -312,7 +333,6 @@ export function WeeklyChart() {
                 <XAxis dataKey="day" tick={{ fill: "#64748b", fontSize: 12 }} />
                 <YAxis tick={{ fill: "#64748b", fontSize: 12 }} />
                 <Legend />
-                {/* Changed to clickable bars */}
                 <Bar dataKey="tasks" name="Tasks" fill={COLORS[0]} radius={[8, 8, 0, 0]} onClick={handleBarClick} cursor="pointer" />
                 <Bar dataKey="issues" name="Issues" fill={COLORS[1]} radius={[8, 8, 0, 0]} onClick={handleBarClick} cursor="pointer" />
                 <Bar dataKey="tickets" name="Tickets" fill={COLORS[2]} radius={[8, 8, 0, 0]} onClick={handleBarClick} cursor="pointer" />
@@ -322,7 +342,6 @@ export function WeeklyChart() {
         </div>
       </div>
 
-      {/* Renders modal when a bar is clicked */}
       <DetailModal data={selectedDayData} onClose={() => setSelectedDayData(null)} />
     </>
   );

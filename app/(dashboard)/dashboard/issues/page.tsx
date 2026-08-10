@@ -1,3 +1,5 @@
+// ======================== 3. app/dashboard/issues/page.tsx ========================
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { dailyIssueApi } from "@/services/daily-issue.service";
 import { DailyIssue } from "@/types/daily-issue.types";
 import { toast } from "sonner";
-import { Plus, AlertTriangle, Loader2, CheckCircle2, Ban, Clock, MapPin, Sparkles, Calendar } from "lucide-react";
+import { Plus, AlertTriangle, Loader2, CheckCircle2, Ban, Clock, MapPin, Calendar } from "lucide-react";
 
 export default function IssuesPage() {
   const [issues, setIssues] = useState<DailyIssue[]>([]);
@@ -125,12 +127,19 @@ export default function IssuesPage() {
                         <AlertTriangle size={14} className="text-orange-500" />
                         <span className="text-orange-600 font-semibold text-xs">Issue #{issue.id.slice(0, 8)}</span>
                       </div>
-                      {issue.status === "RESOLVED" && (
+                      {issue.status === "RESOLVED" && issue.resolvedBy ? (
+                        <div className="flex items-center gap-1.5 bg-green-400/10 px-3 py-1.5 rounded-full">
+                          <CheckCircle2 size={14} className="text-green-500" />
+                          <span className="text-green-600 font-semibold text-xs">
+                            {issue.resolvedBy.firstName} {issue.resolvedBy.lastName}
+                          </span>
+                        </div>
+                      ) : issue.status === "RESOLVED" ? (
                         <div className="flex items-center gap-1.5 bg-green-400/10 px-3 py-1.5 rounded-full">
                           <CheckCircle2 size={14} className="text-green-500" />
                           <span className="text-green-600 font-semibold text-xs">Resolved</span>
                         </div>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 </Link>

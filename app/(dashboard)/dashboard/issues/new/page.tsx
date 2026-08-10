@@ -1,3 +1,5 @@
+// ======================== 4. app/dashboard/issues/new/page.tsx ========================
+
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -149,10 +151,6 @@ export default function NewIssuePage() {
                     )}
                     {showDatePicker && (
                       <div className="absolute z-50 mt-2 left-0 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl p-4 border border-white/80">
-                        <style>{`
-                          .rdp { --rdp-accent-color: #8a9df0; --rdp-background-color: #E3D7FF; }
-                          .rdp-day_selected { background: linear-gradient(135deg, #8a9df0, #a78bfa) !important; color: white !important; }
-                        `}</style>
                         <DayPicker 
                           mode="multiple" 
                           selected={selectedDates} 

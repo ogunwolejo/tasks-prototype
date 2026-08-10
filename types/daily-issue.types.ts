@@ -1,8 +1,11 @@
+// ======================== 1. types/daily-issue.types.ts ========================
+
 export type IssueStatus = "OPEN" | "RESOLVED" | "BLOCKED";
 
 export interface DailyIssue {
   id: string;
   userId: string;
+  resolvedById?: string | null;
   projectId?: string | null;
   technicalRoleId?: string | null;
   issueDates: string[];
@@ -17,7 +20,6 @@ export interface DailyIssue {
   project?: {
     id: string;
     name: string;
-    ownerId: string;
   };
   user?: {
     id: string;
@@ -25,6 +27,12 @@ export interface DailyIssue {
     lastName: string;
     email?: string;
   };
+  resolvedBy?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email?: string;
+  } | null;
 }
 
 export interface CreateDailyIssueDto {

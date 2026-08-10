@@ -1,3 +1,5 @@
+// ======================== 5. app/dashboard/issues/[id]/page.tsx ========================
+
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -16,7 +18,7 @@ import { format } from "date-fns";
 import "react-day-picker/dist/style.css";
 import {
   ArrowLeft, Loader2, AlertCircle, CheckCircle2, Ban, Save, Edit3,
-  Trash2, MapPin, Zap, Lightbulb, FolderKanban, ChevronDown, Clock, Calendar,
+  Trash2, MapPin, Zap, Lightbulb, FolderKanban, ChevronDown, Clock, Calendar, User,
 } from "lucide-react";
 
 const inputCls =
@@ -52,6 +54,7 @@ export default function IssueDetailPage() {
   const [selectedProjectName, setSelectedProjectName] = useState("No project");
 
   useEffect(() => { fetchIssue(); fetchProjects(); }, [id]);
+  
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (projectRef.current && !projectRef.current.contains(e.target as Node)) {
@@ -64,6 +67,7 @@ export default function IssueDetailPage() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
   useEffect(() => {
     if (selectedDates.length > 0) {
       setFormData(prev => ({
@@ -72,6 +76,7 @@ export default function IssueDetailPage() {
       }));
     }
   }, [selectedDates]);
+
   useEffect(() => {
     if (formData.projectId) {
       const p = projects.find(x => x.id === formData.projectId);
@@ -274,6 +279,7 @@ export default function IssueDetailPage() {
 
           <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
             
+            {/* STATUS SECTION */}
             <div className="pb-6 mb-6 border-b border-slate-100 w-full">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full">
                 <div className="flex items-center gap-3">
@@ -316,6 +322,7 @@ export default function IssueDetailPage() {
             </div>
 
             {editMode ? (
+              /* EDIT MODE */
               <form onSubmit={handleUpdate} className="space-y-5 w-full">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                   <div className="space-y-1.5 w-full relative" ref={datePickerRef}>
@@ -360,30 +367,14 @@ export default function IssueDetailPage() {
                       )}
                       {showDatePicker && (
                         <div className="absolute z-50 mt-2 left-0 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl p-4 border border-white/80">
-                          <style>{`
-                            .rdp { --rdp-accent-color: #8a9df0; --rdp-background-color: #E3D7FF; }
-                            .rdp-day_selected { background: linear-gradient(135deg, #8a9df0, #a78bfa) !important; color: white !important; }
-                          `}</style>
                           <DayPicker 
                             mode="multiple" 
                             selected={selectedDates} 
                             onSelect={(dates) => setSelectedDates(dates || [])} 
                           />
                           <div className="flex justify-between pt-3 border-t border-slate-100 mt-3">
-                            <button 
-                              type="button" 
-                              onClick={() => setShowDatePicker(false)} 
-                              className="text-xs text-slate-400 hover:text-slate-600"
-                            >
-                              Done
-                            </button>
-                            <button 
-                              type="button" 
-                              onClick={() => { setSelectedDates([]); setShowDatePicker(false); }} 
-                              className="text-xs text-red-400 hover:text-red-600"
-                            >
-                              Clear All
-                            </button>
+                            <button type="button" onClick={() => setShowDatePicker(false)} className="text-xs text-slate-400 hover:text-slate-600">Done</button>
+                            <button type="button" onClick={() => { setSelectedDates([]); setShowDatePicker(false); }} className="text-xs text-red-400 hover:text-red-600">Clear All</button>
                           </div>
                         </div>
                       )}
@@ -392,8 +383,7 @@ export default function IssueDetailPage() {
 
                   <div className="space-y-1.5 w-full" ref={projectRef}>
                     <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
-                      <FolderKanban size={12} className="text-blue-400" />
-                      Project
+                      <FolderKanban size={12} className="text-blue-400" />Project
                     </label>
                     <div className="relative w-full">
                       <button
@@ -402,35 +392,14 @@ export default function IssueDetailPage() {
                         disabled={saving}
                         className="w-full h-11 bg-white/60 border border-white/70 rounded-xl px-4 flex items-center justify-between text-sm text-slate-700 hover:border-[#8a9df0]/30 transition-all"
                       >
-                        <span className={!formData.projectId ? "text-slate-400" : ""}>
-                          {selectedProjectName}
-                        </span>
+                        <span className={!formData.projectId ? "text-slate-400" : ""}>{selectedProjectName}</span>
                         <ChevronDown size={14} className={`text-slate-400 transition-transform ${showProjectDropdown ? "rotate-180" : ""}`} />
                       </button>
                       {showProjectDropdown && (
                         <div className="absolute z-20 mt-1 w-full bg-white/95 backdrop-blur-xl rounded-2xl border border-white/70 shadow-xl max-h-48 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFormData({ ...formData, projectId: "" });
-                              setShowProjectDropdown(false);
-                            }}
-                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100"
-                          >
-                            No project
-                          </button>
+                          <button type="button" onClick={() => { setFormData({ ...formData, projectId: "" }); setShowProjectDropdown(false); }} className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100">No project</button>
                           {projects.map((p) => (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => {
-                                setFormData({ ...formData, projectId: p.id });
-                                setShowProjectDropdown(false);
-                              }}
-                              className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100 last:border-0"
-                            >
-                              {p.name}
-                            </button>
+                            <button key={p.id} type="button" onClick={() => { setFormData({ ...formData, projectId: p.id }); setShowProjectDropdown(false); }} className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#8a9df0]/10 border-b border-slate-100 last:border-0">{p.name}</button>
                           ))}
                         </div>
                       )}
@@ -440,64 +409,34 @@ export default function IssueDetailPage() {
 
                 <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
-                    <AlertCircle size={12} className="text-red-400" />
-                    Issue Description <span className="text-red-400">*</span>
+                    <AlertCircle size={12} className="text-red-400" />Issue Description <span className="text-red-400">*</span>
                   </label>
-                  <Textarea
-                    value={formData.issue}
-                    onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
-                    placeholder="Describe the issue..."
-                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
-                    required
-                    disabled={saving}
-                  />
+                  <Textarea value={formData.issue} onChange={(e) => setFormData({ ...formData, issue: e.target.value })} placeholder="Describe the issue..." className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full" required disabled={saving} />
                 </div>
 
                 <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
-                    <MapPin size={12} className="text-amber-400" />
-                    Location
+                    <MapPin size={12} className="text-amber-400" />Location
                   </label>
-                  <Input
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="e.g., src/auth/login.ts:42"
-                    className={inputCls + " w-full"}
-                    disabled={saving}
-                  />
+                  <Input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="e.g., src/auth/login.ts:42" className={inputCls + " w-full"} disabled={saving} />
                 </div>
 
                 <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
-                    <Zap size={12} className="text-orange-400" />
-                    Impact <span className="text-red-400">*</span>
+                    <Zap size={12} className="text-orange-400" />Impact <span className="text-red-400">*</span>
                   </label>
-                  <Textarea
-                    value={formData.impact}
-                    onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
-                    placeholder="What is the impact of this issue?"
-                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
-                    required
-                    disabled={saving}
-                  />
+                  <Textarea value={formData.impact} onChange={(e) => setFormData({ ...formData, impact: e.target.value })} placeholder="What is the impact of this issue?" className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full" required disabled={saving} />
                 </div>
 
                 <div className="space-y-1.5 w-full">
                   <label className="text-xs font-medium text-slate-500 flex items-center gap-1.5 ml-0.5">
-                    <Lightbulb size={12} className="text-green-400" />
-                    Solution <span className="text-red-400">*</span>
+                    <Lightbulb size={12} className="text-green-400" />Solution <span className="text-red-400">*</span>
                   </label>
-                  <Textarea
-                    value={formData.solution}
-                    onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
-                    placeholder="How was it resolved?"
-                    className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full"
-                    required
-                    disabled={saving}
-                  />
+                  <Textarea value={formData.solution} onChange={(e) => setFormData({ ...formData, solution: e.target.value })} placeholder="How was it resolved?" className="bg-white/60 border border-white/70 rounded-xl min-h-[100px] resize-none text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 transition-all placeholder:text-slate-300 w-full" required disabled={saving} />
                 </div>
               </form>
             ) : (
+              /* VIEW MODE */
               <div className="space-y-6 w-full">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                   <div className="bg-white/40 rounded-2xl p-4 border border-white/50 w-full">
@@ -506,12 +445,7 @@ export default function IssueDetailPage() {
                     </div>
                     <p className="text-sm font-medium text-slate-700">
                       {issue?.createdAt ? new Date(issue.createdAt).toLocaleDateString("en-US", {
-                        weekday: "short",
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
+                        weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
                       }) : "-"}
                     </p>
                   </div>
@@ -522,6 +456,31 @@ export default function IssueDetailPage() {
                     <p className="text-sm font-medium text-slate-700">
                       {selectedProjectName !== "No project" ? selectedProjectName : "-"}
                     </p>
+                  </div>
+                </div>
+
+                {/* CREATED BY & RESOLVED BY */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                  <div className="bg-blue-50/50 rounded-2xl p-4 border border-blue-100/50 w-full">
+                    <div className="flex items-center gap-2 text-xs text-blue-500 mb-1">
+                      <User size={12} />Created By
+                    </div>
+                    <p className="text-sm font-medium text-slate-700">
+                      {issue?.user ? `${issue.user.firstName} ${issue.user.lastName}` : "Unknown"}
+                    </p>
+                  </div>
+
+                  <div className={`rounded-2xl p-4 border w-full ${issue?.resolvedBy ? "bg-green-50/50 border-green-100/50" : "bg-slate-50/50 border-slate-100/50"}`}>
+                    <div className={`flex items-center gap-2 text-xs mb-1 ${issue?.resolvedBy ? "text-green-500" : "text-slate-400"}`}>
+                      <CheckCircle2 size={12} />Resolved By
+                    </div>
+                    {issue?.resolvedBy ? (
+                      <p className="text-sm font-medium text-slate-700">
+                        {issue.resolvedBy.firstName} {issue.resolvedBy.lastName}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-slate-400 italic">Not resolved yet</p>
+                    )}
                   </div>
                 </div>
 
@@ -542,9 +501,7 @@ export default function IssueDetailPage() {
                   <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <AlertCircle size={13} />Issue Description
                   </div>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">
-                    {formData.issue || "-"}
-                  </p>
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">{formData.issue || "-"}</p>
                 </div>
 
                 {formData.location && (
@@ -552,9 +509,7 @@ export default function IssueDetailPage() {
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                       <MapPin size={13} />Location
                     </div>
-                    <p className="text-sm text-slate-700 font-mono bg-slate-50 px-3 py-1.5 rounded-lg inline-block break-all">
-                      {formData.location}
-                    </p>
+                    <p className="text-sm text-slate-700 font-mono bg-slate-50 px-3 py-1.5 rounded-lg inline-block break-all">{formData.location}</p>
                   </div>
                 )}
 
@@ -562,18 +517,14 @@ export default function IssueDetailPage() {
                   <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <Zap size={13} />Impact
                   </div>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">
-                    {formData.impact || "-"}
-                  </p>
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">{formData.impact || "-"}</p>
                 </div>
 
                 <div className="bg-white/40 rounded-2xl p-5 border border-white/50 w-full">
                   <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <Lightbulb size={13} />Solution
                   </div>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">
-                    {formData.solution || "-"}
-                  </p>
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">{formData.solution || "-"}</p>
                 </div>
               </div>
             )}

@@ -9,7 +9,6 @@ import { supportTicketApi } from "@/services/support-ticket.service";
 import { weeklyReportApi, WeeklyReportData } from "@/services/weekly-report.service";
 import { useUserStore } from "@/stores/useUserStore";
 import { getImageUrl } from "@/lib/helpers";
-import { generateDocx } from "@/lib/generate-docx";
 import { toast } from "sonner";
 import {
   Loader2, Download,

@@ -153,15 +153,6 @@ export async function generateDocx(report: any, filename: string) {
       text: "WEEKLY PERFORMANCE REPORT",
       alignment: AlignmentType.CENTER,
       spacing: { after: 80 },
-      children: [
-        new TextRun({
-          text: "WEEKLY PERFORMANCE REPORT",
-          bold: true,
-          size: 36, // 18pt
-          color: COLORS.primary,
-          font: "Calibri",
-        }),
-      ],
     })
   );
 

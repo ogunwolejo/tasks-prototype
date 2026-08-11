@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { dailyTaskApi } from "@/services/daily-task.service";
@@ -17,6 +15,7 @@ import {
   CheckCircle2, AlertCircle, Ticket,
   Target, FolderKanban, User, Send,
 } from "lucide-react";
+import { generateDocx } from "@/lib/generate-docx";
 
 const taskStatusColor = (status: string) => {
   const colors: Record<string, string> = {
@@ -54,6 +53,7 @@ function getThisWeek(): { start: Date; end: Date; startStr: string; endStr: stri
   
   return { start, end, startStr: start.toISOString().split("T")[0], endStr: end.toISOString().split("T")[0] };
 }
+
 function ReportView({ report }: { report: WeeklyReportData }) {
   return (
     <div className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-8 shadow-xl w-full">
@@ -103,7 +103,7 @@ export default function EmployeeReportPage() {
 
   useEffect(() => { fetchMyWeeklyData(); }, []);
 
-const fetchMyWeeklyData = async () => {
+  const fetchMyWeeklyData = async () => {
     try {
       setLoadingMyData(true);
       
@@ -117,7 +117,6 @@ const fetchMyWeeklyData = async () => {
       const allIssues: any[] = (issuesRes as any)?.data || issuesRes || [];
       const ticketList: any[] = Array.isArray(ticketsRes) ? ticketsRes : ((ticketsRes as any)?.data || []);
       
-      // FIXED: Filter tasks by taskDates array
       const tasks = allTasks.filter((t: any) => {
         if (!t.taskDates || t.taskDates.length === 0) return false;
         return t.taskDates.some((d: string) => {
@@ -126,7 +125,6 @@ const fetchMyWeeklyData = async () => {
         });
       });
       
-      // FIXED: Filter issues by issueDates array (was using i.issueDate which doesn't exist)
       const issues = allIssues.filter((i: any) => {
         if (!i.issueDates || i.issueDates.length === 0) return false;
         return i.issueDates.some((d: string) => {
@@ -135,7 +133,6 @@ const fetchMyWeeklyData = async () => {
         });
       });
       
-      // FIXED: Filter tickets by createdAt (registration date) instead of updatedAt
       const thisWeekTickets = ticketList.filter((t: any) => {
         const ticketDate = new Date(t.createdAt);
         return ticketDate >= start && ticketDate <= end;
@@ -154,6 +151,7 @@ const fetchMyWeeklyData = async () => {
       setLoadingMyData(false);
     }
   };
+
   const toggleSelection = (id: string, type: 'task' | 'issue' | 'ticket') => {
     if (type === 'task') setSelectedTaskIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
     else if (type === 'issue') setSelectedIssueIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -183,23 +181,11 @@ const fetchMyWeeklyData = async () => {
     finally { setSubmittingOwn(false); }
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadDocx = async () => {
     if (reports.length === 0) return;
-    const doc = new jsPDF(); const pageWidth = doc.internal.pageSize.getWidth(); let y = 20;
     const report = reports[0];
-    doc.setFontSize(18); doc.setTextColor(30,41,59); doc.text("Employee Performance Report", pageWidth/2, y, { align: "center" });
-    y += 10; doc.setFontSize(12); doc.setTextColor(100,116,139); doc.text(`${report.employee.firstName} ${report.employee.lastName} - ${report.employee.role}`, pageWidth/2, y, { align: "center" });
-    y += 7; doc.setFontSize(10); doc.text(`${new Date(report.period.startDate).toLocaleDateString("en-US",{month:"short",day:"numeric"})} - ${new Date(report.period.endDate).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}`, pageWidth/2, y, { align: "center" });
-    y += 12; doc.setFontSize(11); doc.setTextColor(71,85,105); doc.text(`Total Tasks: ${report.summary.totalTasks}  |  Completed: ${report.summary.completedTasks}`, 14, y); y += 6;
-    doc.text(`Total Issues: ${report.summary.totalIssues}  |  Resolved: ${report.summary.resolvedIssues}`, 14, y); y += 6;
-    doc.text(`Total Tickets: ${report.summary.totalTickets}  |  Completed: ${report.summary.completedTickets}`, 14, y);
-    if (report.tasks.length > 0) { y += 12; doc.setFontSize(13); doc.text("Tasks", 14, y); y += 6;
-      autoTable(doc, { startY: y, head: [["Title","Description","Result","How to Test","Status","Project"]], body: report.tasks.map((t:any) => [t.title,t.description,t.result,t.howToTest,t.status.replace(/_/g," "),t.project?.name||"N/A"]), styles: { fontSize:8, cellPadding:3 }, headStyles: { fillColor:[138,157,240], textColor:255 } }); y = (doc as any).lastAutoTable.finalY + 8; }
-    if (report.tickets.length > 0) { if (y>240) { doc.addPage(); y=20; } doc.setFontSize(13); doc.text("Tickets", 14, y); y += 6;
-      autoTable(doc, { startY: y, head: [["Title","Description","Status","Requester","Project"]], body: report.tickets.map((t:any) => [t.title,t.description,t.status.replace(/_/g," "),t.requester?`${t.requester.firstName} ${t.requester.lastName}`:"N/A",t.project?.name||"N/A"]), styles: { fontSize:8, cellPadding:3 }, headStyles: { fillColor:[167,139,250], textColor:255 } }); y = (doc as any).lastAutoTable.finalY + 8; }
-    if (report.issues.length > 0) { if (y>240) { doc.addPage(); y=20; } doc.setFontSize(13); doc.text("Issues", 14, y); y += 6;
-      autoTable(doc, { startY: y, head: [["Issue","Location","Impact","Solution","Status","Project"]], body: report.issues.map((i:any) => [i.issue,i.location,i.impact,i.solution,i.status,i.project?.name||"N/A"]), styles: { fontSize:8, cellPadding:3 }, headStyles: { fillColor:[249,149,225], textColor:255 } }); y = (doc as any).lastAutoTable.finalY + 8; }
-    doc.save(`${report.employee.firstName}_${report.employee.lastName}_Report.pdf`);
+    const filename = `${report.employee.firstName}_${report.employee.lastName}_Report.docx`;
+    await generateDocx(report, filename);
   };
 
   return (
@@ -248,7 +234,7 @@ const fetchMyWeeklyData = async () => {
 
               {reports.length > 0 && (
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between"><p className="text-sm text-slate-500">Report submitted successfully</p><Button variant="outline" size="sm" onClick={handleDownloadPDF} className="rounded-xl border-[#8a9df0]/40 text-[#8a9df0] hover:bg-[#8a9df0]/10 h-9 text-xs gap-1.5"><Download size={14} />Download PDF</Button></div>
+                  <div className="flex items-center justify-between"><p className="text-sm text-slate-500">Report submitted successfully</p><Button variant="outline" size="sm" onClick={handleDownloadDocx} className="rounded-xl border-[#8a9df0]/40 text-[#8a9df0] hover:bg-[#8a9df0]/10 h-9 text-xs gap-1.5"><Download size={14} />Download DOCX</Button></div>
                   {reports.map((report) => <ReportView key={report.employee.id} report={report} />)}
                 </div>
               )}

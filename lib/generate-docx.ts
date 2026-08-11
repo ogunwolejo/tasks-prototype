@@ -147,14 +147,23 @@ export async function generateDocx(report: any, filename: string) {
 
   const children: Paragraph[] = [];
 
-  // ============ HEADER SECTION ============
-  children.push(
-    new Paragraph({
-      text: "WEEKLY PERFORMANCE REPORT",
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 80 },
-    })
-  );
+// ============ HEADER SECTION ============
+children.push(
+  new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { after: 200 },
+    heading: HeadingLevel.HEADING_1,
+    children: [
+      new TextRun({
+        text: "WEEKLY PERFORMANCE REPORT",
+        bold: true,
+        size: 40,
+        color: COLORS.primary,
+        font: "Calibri",
+      }),
+    ],
+  })
+);
 
   children.push(
     new Paragraph({

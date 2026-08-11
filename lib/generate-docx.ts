@@ -141,170 +141,50 @@ function itemTitle(number: string, title: string, color: string = COLORS.primary
 }
 
 export async function generateDocx(report: any, filename: string) {
-  const employee = report.employee;
-  const period = report.period;
-  const summary = report.summary;
+  const sections: any[] = [];
 
-  const children: Paragraph[] = [];
-
-  // ============ HEADER SECTION ============
-  children.push(
-    new Paragraph({
-      text: "WEEKLY PERFORMANCE REPORT",
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 80 },
-    })
-  );
-
-  children.push(
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 40 },
-      children: [
-        new TextRun({
-          text: `${employee.firstName} ${employee.lastName}`,
-          bold: true,
-          size: 32, // 16pt
-          color: COLORS.dark,
-          font: "Calibri",
-        }),
-      ],
-    })
-  );
-
-  children.push(
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 40 },
-      children: [
-        new TextRun({
-          text: `${employee.role} • ${employee.email}`,
-          size: 20, // 10pt
-          color: COLORS.secondary,
-          font: "Calibri",
-        }),
-      ],
-    })
-  );
-
-  children.push(
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { after: 300 },
-      children: [
-        new TextRun({
-          text: `Report Period: ${new Date(period.startDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} — ${new Date(period.endDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`,
-          size: 20,
-          color: COLORS.secondary,
-          italics: true,
-          font: "Calibri",
-        }),
-      ],
-    })
-  );
-
-  // Separator line
-  children.push(
-    new Paragraph({
-      spacing: { after: 200 },
-      border: {
-        bottom: {
-          style: BorderStyle.SINGLE,
-          size: 1,
-          color: COLORS.border,
-        },
-      },
-      children: [],
-    })
-  );
-
-  // ============ SUMMARY SECTION ============
-  children.push(sectionHeading("📊 Executive Summary"));
-
-  children.push(
-    new Paragraph({
-      spacing: { before: 100, after: 120 },
-      children: [
-        new TextRun({
-          text: "This report summarizes all tasks, issues, and support tickets handled during the specified period. Below is a quantitative overview of the work completed.",
-          size: 20,
-          color: COLORS.secondary,
-          font: "Calibri",
-          italics: true,
-        }),
-      ],
-    })
-  );
-
-  // Summary stats in a visual block format
-  children.push(
-    new Paragraph({
-      spacing: { before: 120, after: 60 },
-      shading: { type: ShadingType.SOLID, color: COLORS.background },
-      border: {
-        top: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        bottom: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        left: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        right: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-      },
-      children: [
-        new TextRun({
-          text: `   Tasks: ${summary.totalTasks} total  |  ${summary.completedTasks} completed  |  ${summary.totalTasks - summary.completedTasks} remaining`,
-          size: 20,
-          color: COLORS.dark,
-          font: "Calibri",
-        }),
-      ],
-    })
-  );
-
-  children.push(
-    new Paragraph({
-      spacing: { before: 0, after: 60 },
-      shading: { type: ShadingType.SOLID, color: COLORS.background },
-      border: {
-        top: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        bottom: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        left: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        right: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-      },
-      children: [
-        new TextRun({
-          text: `   Issues: ${summary.totalIssues} total  |  ${summary.resolvedIssues} resolved  |  ${summary.totalIssues - summary.resolvedIssues} open`,
-          size: 20,
-          color: COLORS.dark,
-          font: "Calibri",
-        }),
-      ],
-    })
-  );
-
-  children.push(
-    new Paragraph({
-      spacing: { before: 0, after: 60 },
-      shading: { type: ShadingType.SOLID, color: COLORS.background },
-      border: {
-        top: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        bottom: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        left: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-        right: { style: BorderStyle.SINGLE, size: 1, color: COLORS.border },
-      },
-      children: [
-        new TextRun({
-          text: `   Tickets: ${summary.totalTickets} total  |  ${summary.completedTickets} completed  |  ${summary.totalTickets - summary.completedTickets} pending`,
-          size: 20,
-          color: COLORS.dark,
-          font: "Calibri",
-        }),
-      ],
-    })
-  );
-
-  // ============ TASKS SECTION ============
-  if (report.tasks && report.tasks.length > 0) {
-    children.push(sectionHeading("📋 Tasks", COLORS.primary));
-    
-    children.push(
+  sections.push({
+    children: [
+      new Paragraph({
+        text: "Employee Performance Report",
+        heading: HeadingLevel.HEADING_1,
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 },
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 100 },
+        children: [
+          new TextRun({
+            text: `${report.employee.firstName} ${report.employee.lastName} - ${report.employee.role}`,
+            bold: true,
+            size: 22,
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 300 },
+        children: [
+          new TextRun({
+            text: `${new Date(report.period.startDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${new Date(report.period.endDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+            size: 18,
+            color: "888888",
+          }),
+        ],
+      }),
+      // Summary Section
+      new Paragraph({
+        text: "Summary",
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 200, after: 100 },
+      }),
+      new Paragraph({
+        spacing: { after: 50 },
+        children: [
+          new TextRun({ text: `Total Tasks: ${report.summary.totalTasks}  |  Completed: ${report.summary.completedTasks}`, size: 18 }),
+        ],
+      }),
       new Paragraph({
         spacing: { before: 100, after: 100 },
         children: [

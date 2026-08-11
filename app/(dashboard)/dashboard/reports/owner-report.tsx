@@ -17,6 +17,7 @@ import {
   ChevronDown, Target, FolderKanban, TrendingUp, Users, Send,
 } from "lucide-react";
 import { createPortal } from "react-dom";
+import { generateDocx } from "@/lib/generate-docx";
 
 const inputCls = "bg-white/60 border border-white/70 rounded-xl h-11 text-sm shadow-sm hover:border-[#8a9df0]/30 focus-visible:ring-[#8a9df0]/30 focus-visible:border-[#8a9df0]/50 transition-all placeholder:text-slate-300 w-full";
 

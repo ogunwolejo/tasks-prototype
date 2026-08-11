@@ -16,6 +16,7 @@ import {
   CheckCircle2, AlertCircle, Ticket,
   Target, FolderKanban, User, Send,
 } from "lucide-react";
+import { generateDocx } from "@/lib/generate-docx";
 
 const taskStatusColor = (status: string) => {
   const colors: Record<string, string> = {

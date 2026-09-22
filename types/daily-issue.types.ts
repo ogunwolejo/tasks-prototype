@@ -1,5 +1,3 @@
-// ======================== 1. types/daily-issue.types.ts ========================
-
 export type IssueStatus = "OPEN" | "RESOLVED" | "BLOCKED";
 
 export interface DailyIssue {
@@ -59,7 +57,7 @@ export interface UpdateDailyIssueDto {
 
 export interface GetIssuesParams {
   date?: string;
-  status?: IssueStatus;
+  status?: string;
   page?: number;
   limit?: number;
 }

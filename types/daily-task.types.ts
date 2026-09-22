@@ -66,6 +66,7 @@ export interface UpdateDailyTaskDto {
 
 export interface GetTasksParams {
   date?: string;
+  status?: string;
   page?: number;
   limit?: number;
 }

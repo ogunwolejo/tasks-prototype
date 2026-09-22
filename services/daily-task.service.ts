@@ -10,7 +10,7 @@ import {
 export const dailyTaskApi = {
   create: async (data: any, files?: File[]): Promise<DailyTask> => {
     const formData = new FormData();
-    
+
     const { taskNumber, taskDates, ...restData } = data;
 
     if (taskDates && Array.isArray(taskDates)) {
@@ -28,7 +28,7 @@ export const dailyTaskApi = {
     if (files && files.length > 0) {
       files.forEach((file) => formData.append("demo", file));
     }
-    
+
     const response = await api.post("/daily-tasks", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });

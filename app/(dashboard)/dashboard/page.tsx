@@ -16,6 +16,7 @@ import {
 } from "@/types/dashboard.types";
 import { WeeklyChart } from "@/components/dashboard/WeeklyChart";
 import { ProgressChart } from "@/components/dashboard/ProgressChart";
+import { LatestReportBanner } from "@/components/dashboard/LatestReportBanner";
 import { Badge } from "@/components/ui/badge";
 import {
   CheckCircle2,
@@ -103,6 +104,7 @@ function OwnerDashboard() {
 
   return (
     <div className="space-y-6 w-full hide-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+       
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 w-full">
         {cards.map((card) => {
           const Icon = card.icon;
@@ -185,6 +187,7 @@ function EmployeeDashboard() {
 
   return (
     <div className="space-y-6 w-full hide-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 w-full">
         {cards.map((card) => {
           const Icon = card.icon;
@@ -200,7 +203,9 @@ function EmployeeDashboard() {
           );
         })}
       </div>
+      <LatestReportBanner />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+        
         <div className="lg:col-span-2 w-full"><WeeklyChart /></div>
         <div className="w-full"><ProgressChart /></div>
       </div>

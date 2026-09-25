@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { weeklyReportApi, LatestReportInfo } from "@/services/weekly-report.service";
-import { generatePdf } from "@/lib/generate-pdf";
+import { generateDocx } from "@/lib/generate-docx";
 import { FileText, Calendar, ArrowRight, Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -26,7 +26,7 @@ export function LatestReportBanner() {
     fetchLatest();
   }, []);
 
-  const handleDownloadPdf = async () => {
+  const handleDownloadDocx = async () => {
     try {
       setDownloading(true);
       const full = await weeklyReportApi.getMyLatestFull();
@@ -34,8 +34,8 @@ export function LatestReportBanner() {
         toast.error("No report found to download");
         return;
       }
-      const filename = `${full.employee.firstName}_${full.employee.lastName}_Report.pdf`;
-      await generatePdf(full, filename);
+      const filename = `${full.employee.firstName}_${full.employee.lastName}_Report.docx`;
+      await generateDocx(full.data, filename);
       toast.success("Report downloaded");
     } catch (e: any) {
       toast.error("Failed to download report");
@@ -72,12 +72,12 @@ export function LatestReportBanner() {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={handleDownloadPdf}
+            onClick={handleDownloadDocx}
             disabled={downloading}
             className="flex items-center gap-1.5 text-[#c73e8d] hover:text-[#a78bfa] text-xs font-medium bg-white/60 hover:bg-white/90 rounded-xl px-3 py-2 border border-[#c73e8d]/20 transition-all disabled:opacity-50"
           >
             {downloading ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
-            Download PDF
+            Download DOCX
           </button>
 
           <Link href="/dashboard/reports">

@@ -1,17 +1,16 @@
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 
 const COLORS = {
-  primary: [74, 108, 247] as [number, number, number],       // 4A6CF7
-  secondary: [107, 114, 128] as [number, number, number],     // 6B7280
-  accent: [139, 92, 246] as [number, number, number],         // 8B5CF6
-  success: [5, 150, 105] as [number, number, number],         // 059669
-  warning: [217, 119, 6] as [number, number, number],         // D97706
-  danger: [220, 38, 38] as [number, number, number],          // DC2626
-  dark: [17, 24, 39] as [number, number, number],             // 111827
-  light: [156, 163, 175] as [number, number, number],         // 9CA3AF
-  background: [249, 250, 251] as [number, number, number],    // F9FAFB
-  border: [229, 231, 235] as [number, number, number],        // E5E7EB
+  primary: [74, 108, 247] as [number, number, number],
+  secondary: [107, 114, 128] as [number, number, number],
+  accent: [139, 92, 246] as [number, number, number],
+  success: [5, 150, 105] as [number, number, number],
+  warning: [217, 119, 6] as [number, number, number],
+  danger: [220, 38, 38] as [number, number, number],
+  dark: [17, 24, 39] as [number, number, number],
+  light: [156, 163, 175] as [number, number, number],
+  background: [249, 250, 251] as [number, number, number],
+  border: [229, 231, 235] as [number, number, number],
   white: [255, 255, 255] as [number, number, number],
 };
 
@@ -37,8 +36,7 @@ const statusColor = (status: string): [number, number, number] => {
 const A4_WIDTH = 210;
 const MARGIN_LEFT = 18;
 const MARGIN_RIGHT = 18;
-const CONTENT_WIDTH = A4_WIDTH - MARGIN_LEFT - MARGIN_RIGHT; // 174
-const PAGE_HEIGHT = 297;
+const CONTENT_WIDTH = A4_WIDTH - MARGIN_LEFT - MARGIN_RIGHT;
 const BOTTOM_LIMIT = 270;
 
 function ensureSpace(doc: jsPDF, y: number, needed: number): number {
@@ -49,19 +47,27 @@ function ensureSpace(doc: jsPDF, y: number, needed: number): number {
   return y;
 }
 
-function sectionHeading(doc: jsPDF, text: string, y: number, color = COLORS.primary): number {
-  y = ensureSpace(doc, y, 20);
+// مثل sectionHeading در DOCX
+function sectionHeading(
+  doc: jsPDF,
+  text: string,
+  y: number,
+  color: [number, number, number] = COLORS.primary,
+): number {
+  y = ensureSpace(doc, y, 22);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
   doc.setTextColor(...color);
-  doc.text(text, MARGIN_LEFT, y);
-  y += 2;
+  doc.text(text, MARGIN_LEFT, y + 4);
+
   doc.setDrawColor(...color);
   doc.setLineWidth(0.5);
-  doc.line(MARGIN_LEFT, y, A4_WIDTH - MARGIN_RIGHT, y);
-  return y + 7;
+  doc.line(MARGIN_LEFT, y + 7, A4_WIDTH - MARGIN_RIGHT, y + 7);
+
+  return y + 14;
 }
 
+// مثل labeledValue در DOCX
 function labeledValue(
   doc: jsPDF,
   label: string,
@@ -69,18 +75,15 @@ function labeledValue(
   y: number,
   valueColor: [number, number, number] = COLORS.dark,
 ): number {
-  if (!value || value === "N/A") {
-    value = "N/A";
-  }
   doc.setFontSize(10);
 
-  doc.setFont("helvetica", "bold");
   const labelText = `${label}: `;
+  doc.setFont("helvetica", "bold");
   const labelWidth = doc.getTextWidth(labelText);
 
   doc.setFont("helvetica", "normal");
   const maxWidth = CONTENT_WIDTH - labelWidth;
-  const lines = doc.splitTextToSize(value, maxWidth);
+  const lines = doc.splitTextToSize(value || "N/A", maxWidth);
   const needed = lines.length * 5 + 1;
 
   y = ensureSpace(doc, y, needed);
@@ -96,6 +99,7 @@ function labeledValue(
   return y + needed;
 }
 
+// مثل separator در DOCX (نقطه‌چین)
 function separator(doc: jsPDF, y: number): number {
   y = ensureSpace(doc, y, 8);
   doc.setDrawColor(...COLORS.border);
@@ -103,9 +107,10 @@ function separator(doc: jsPDF, y: number): number {
   doc.setLineDashPattern([1, 1.5], 0);
   doc.line(MARGIN_LEFT, y, A4_WIDTH - MARGIN_RIGHT, y);
   doc.setLineDashPattern([], 0);
-  return y + 6;
+  return y + 7;
 }
 
+// مثل itemTitle در DOCX
 function itemTitle(
   doc: jsPDF,
   number: string,
@@ -123,26 +128,53 @@ function itemTitle(
   const numWidth = doc.getTextWidth(numText);
 
   doc.setTextColor(...COLORS.dark);
-  const titleLines = doc.splitTextToSize(title, CONTENT_WIDTH - numWidth);
+  const titleLines = doc.splitTextToSize(title || "", CONTENT_WIDTH - numWidth);
   doc.text(titleLines[0] || "", MARGIN_LEFT + numWidth, y);
 
   return y + 6;
 }
 
+// مثل statusBadge در DOCX
 function statusLine(doc: jsPDF, status: string, y: number): number {
   y = ensureSpace(doc, y, 6);
   doc.setFontSize(10);
 
+  const label = "Status: ";
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...COLORS.light);
-  const label = "Status: ";
   doc.text(label, MARGIN_LEFT, y);
   const labelWidth = doc.getTextWidth(label);
 
   doc.setTextColor(...statusColor(status));
   doc.text(status.replace(/_/g, " "), MARGIN_LEFT + labelWidth, y);
 
-  return y + 5;
+  return y + 6;
+}
+
+// بلوک خاکستری Summary، مثل ShadingType.SOLID در DOCX
+function summaryBlock(
+  doc: jsPDF,
+  label: string,
+  text: string,
+  y: number,
+): number {
+  y = ensureSpace(doc, y, 9);
+  doc.setFillColor(...COLORS.background);
+  doc.setDrawColor(...COLORS.border);
+  doc.setLineWidth(0.2);
+  doc.rect(MARGIN_LEFT, y - 4.5, CONTENT_WIDTH, 8, "FD");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...COLORS.dark);
+  const labelText = `   ${label}: `;
+  doc.text(labelText, MARGIN_LEFT + 1, y);
+  const labelWidth = doc.getTextWidth(labelText);
+
+  doc.setFont("helvetica", "normal");
+  doc.text(text, MARGIN_LEFT + 1 + labelWidth, y);
+
+  return y + 9;
 }
 
 export async function generatePdf(report: any, filename: string) {
@@ -191,11 +223,10 @@ export async function generatePdf(report: any, filename: string) {
   doc.text(periodLines, A4_WIDTH / 2, y, { align: "center" });
   y += periodLines.length * 5 + 4;
 
-  // separator line
   doc.setDrawColor(...COLORS.border);
   doc.setLineWidth(0.4);
   doc.line(MARGIN_LEFT, y, A4_WIDTH - MARGIN_RIGHT, y);
-  y += 8;
+  y += 10;
 
   // ============ SUMMARY ============
   y = sectionHeading(doc, "Executive Summary", y);
@@ -208,36 +239,30 @@ export async function generatePdf(report: any, filename: string) {
     CONTENT_WIDTH,
   );
   doc.text(introLines, MARGIN_LEFT, y);
-  y += introLines.length * 5 + 4;
+  y += introLines.length * 5 + 5;
 
-  const summaryRows = [
-    { label: "Tasks", text: `${summary.totalTasks} total  |  ${summary.completedTasks} completed  |  ${summary.totalTasks - summary.completedTasks} remaining` },
-    { label: "Issues", text: `${summary.totalIssues} total  |  ${summary.resolvedIssues} resolved  |  ${summary.totalIssues - summary.resolvedIssues} open` },
-    { label: "Tickets", text: `${summary.totalTickets} total  |  ${summary.completedTickets} completed  |  ${summary.totalTickets - summary.completedTickets} pending` },
-  ];
-
-  summaryRows.forEach((row) => {
-    y = ensureSpace(doc, y, 8);
-    doc.setFillColor(...COLORS.background);
-    doc.setDrawColor(...COLORS.border);
-    doc.setLineWidth(0.2);
-    doc.rect(MARGIN_LEFT, y - 4, CONTENT_WIDTH, 7, "FD");
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...COLORS.dark);
-    doc.text(`   ${row.label}: `, MARGIN_LEFT + 1, y);
-
-    const labelWidth = doc.getTextWidth(`   ${row.label}: `);
-    doc.setFont("helvetica", "normal");
-    doc.text(row.text, MARGIN_LEFT + 1 + labelWidth, y);
-
-    y += 8;
-  });
+  y = summaryBlock(
+    doc,
+    "Tasks",
+    `${summary.totalTasks} total  |  ${summary.completedTasks} completed  |  ${summary.totalTasks - summary.completedTasks} remaining`,
+    y,
+  );
+  y = summaryBlock(
+    doc,
+    "Issues",
+    `${summary.totalIssues} total  |  ${summary.resolvedIssues} resolved  |  ${summary.totalIssues - summary.resolvedIssues} open`,
+    y,
+  );
+  y = summaryBlock(
+    doc,
+    "Tickets",
+    `${summary.totalTickets} total  |  ${summary.completedTickets} completed  |  ${summary.totalTickets - summary.completedTickets} pending`,
+    y,
+  );
 
   // ============ TASKS ============
   if (tasks.length > 0) {
-    y += 4;
+    y += 6;
     y = sectionHeading(doc, "Tasks", y, COLORS.primary);
 
     doc.setFont("helvetica", "italic");
@@ -260,13 +285,13 @@ export async function generatePdf(report: any, filename: string) {
       if (task.demo?.length) y = labeledValue(doc, "Demo", task.demo.join(", "), y, COLORS.primary);
       if (task.issue) y = labeledValue(doc, "Related Issue", task.issue, y, COLORS.danger);
 
-      if (index < tasks.length - 1) y = separator(doc, y + 2);
+      if (index < tasks.length - 1) y = separator(doc, y + 3);
     });
   }
 
   // ============ ISSUES ============
   if (issues.length > 0) {
-    y += 4;
+    y += 6;
     y = sectionHeading(doc, "Issues", y, COLORS.danger);
 
     doc.setFont("helvetica", "italic");
@@ -283,7 +308,7 @@ export async function generatePdf(report: any, filename: string) {
       doc.setTextColor(...COLORS.danger);
       const issueLines = doc.splitTextToSize(issue.issue || "-", CONTENT_WIDTH);
       doc.text(issueLines, MARGIN_LEFT, y);
-      y += issueLines.length * 5 + 1;
+      y += issueLines.length * 5 + 2;
 
       y = statusLine(doc, issue.status || "OPEN", y);
 
@@ -293,15 +318,21 @@ export async function generatePdf(report: any, filename: string) {
       if (issue.project) y = labeledValue(doc, "Project", issue.project.name, y, COLORS.accent);
       if (issue.user) y = labeledValue(doc, "Reported By", `${issue.user.firstName} ${issue.user.lastName}`, y);
       if (issue.resolvedBy)
-        y = labeledValue(doc, "Resolved By", `${issue.resolvedBy.firstName} ${issue.resolvedBy.lastName}`, y, COLORS.success);
+        y = labeledValue(
+          doc,
+          "Resolved By",
+          `${issue.resolvedBy.firstName} ${issue.resolvedBy.lastName}`,
+          y,
+          COLORS.success,
+        );
 
-      if (index < issues.length - 1) y = separator(doc, y + 2);
+      if (index < issues.length - 1) y = separator(doc, y + 3);
     });
   }
 
   // ============ TICKETS ============
   if (tickets.length > 0) {
-    y += 4;
+    y += 6;
     y = sectionHeading(doc, "Support Tickets", y, COLORS.accent);
 
     doc.setFont("helvetica", "italic");
@@ -321,17 +352,27 @@ export async function generatePdf(report: any, filename: string) {
       if (ticket.project) y = labeledValue(doc, "Project", ticket.project.name, y, COLORS.accent);
       if (ticket.type) y = labeledValue(doc, "Type", ticket.type.replace(/_/g, " "), y);
       if (ticket.priority)
-        y = labeledValue(doc, "Priority", ticket.priority, y, ticket.priority === "URGENT" ? COLORS.danger : COLORS.dark);
+        y = labeledValue(
+          doc,
+          "Priority",
+          ticket.priority,
+          y,
+          ticket.priority === "URGENT" ? COLORS.danger : COLORS.dark,
+        );
       if (ticket.dueDate)
         y = labeledValue(
           doc,
           "Due Date",
-          new Date(ticket.dueDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+          new Date(ticket.dueDate).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          }),
           y,
         );
       if (ticket.resolution) y = labeledValue(doc, "Resolution", ticket.resolution, y, COLORS.success);
 
-      if (index < tickets.length - 1) y = separator(doc, y + 2);
+      if (index < tickets.length - 1) y = separator(doc, y + 3);
     });
   }
 
@@ -357,12 +398,9 @@ export async function generatePdf(report: any, filename: string) {
       285,
       { align: "center" },
     );
-    doc.text(
-      "This report is automatically generated and confidential.",
-      A4_WIDTH / 2,
-      290,
-      { align: "center" },
-    );
+    doc.text("This report is automatically generated and confidential.", A4_WIDTH / 2, 290, {
+      align: "center",
+    });
   }
 
   doc.save(filename);

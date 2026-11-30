@@ -1,3 +1,4 @@
+import type { ProjectTaskStats } from "@/types/project-task.types";
 export interface SummaryParams {
   userIds?: string[];
   projectIds?: string[];
@@ -80,6 +81,7 @@ export interface SummaryMeta {
 }
 
 export interface SummaryResponse {
+  projectTaskStats: ProjectTaskStats;
   tasks: SummaryTask[];
   tickets: SummaryTicket[];
   issues: SummaryIssue[];

@@ -1,4 +1,4 @@
-// config/role-permissions.ts
+import { taskPages } from "./project-task-navigation";
 
 export type UserRole = "OWNER" | "EMPLOYEE" | "SUPPORTER";
 
@@ -10,6 +10,9 @@ export interface RoutePermission {
 }
 
 export const ROUTE_PERMISSIONS: RoutePermission[] = [
+  ...taskPages.map(({ path, label, ownerOnly }): RoutePermission => ({
+    path, label, roles: ownerOnly ? ["OWNER"] : ["OWNER", "EMPLOYEE", "SUPPORTER"],
+  })),
   {
     path: "/dashboard",
     label: "Dashboard",
@@ -114,6 +117,12 @@ export function hasAccess(role: UserRole, pathname: string): boolean {
   }
 
   const uuidPattern = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+  const boardPath = /^\/dashboard\/project-tasks\/boards\/([^/]+)(?:\/settings)?$/.exec(pathname);
+  const taskPath = /^\/dashboard\/project-tasks\/([^/]+)$/.exec(pathname);
+  const previousBoardPath = /^\/dashboard\/projects\/([^/]+)\/tasks$/.exec(pathname);
+  const resourceId = (boardPath ?? taskPath ?? previousBoardPath)?.[1];
+  if (resourceId && uuidPattern.exec(resourceId)?.[0] === resourceId) return true;
 
   // /dashboard/projects/[id]/edit
   if (/^\/dashboard\/projects\/[^/]+\/edit$/.test(pathname)) {

@@ -72,13 +72,13 @@ export const authApi = {
     }
   },
 
-  getProfile: async (): Promise<User> => {
-    const response = await api.get<User>("/auth/profile");
+  getProfile: async (signal?: AbortSignal): Promise<User> => {
+    const response = await api.get<User>("/auth/profile", {signal});
     return response.data;
   },
 
-  getAllUsers: async (): Promise<any[]> => {
-    const response = await api.get("/auth/users");
+  getAllUsers: async (signal?: AbortSignal): Promise<(User & { technicalRoles?: { technicalRole: { id: string; name: string } }[] })[]> => {
+    const response = await api.get("/auth/users", { signal });
     return response.data;
   },
 

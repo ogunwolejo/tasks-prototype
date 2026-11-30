@@ -28,6 +28,7 @@ import { useUserStore } from "@/stores/useUserStore";
 import { authApi } from "@/services/auth.service";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/helpers";
+import { taskWorkspace } from "@/config/project-task-navigation";
 import { GlobalSearch } from "./GlobalSearch";
 
 interface BreadcrumbItem {
@@ -46,7 +47,8 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, clearUser } = useUserStore();
-  const isSearchPage = pathname === "/dashboard/search";
+  const workspaceSearch = pathname === taskWorkspace || pathname.startsWith(taskWorkspace + "/");
+  const isSearchPage = pathname === "/dashboard/search" || pathname === taskWorkspace + "/search";
 
  const handleLogout = async () => {
   try {
@@ -92,7 +94,7 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
     <header className="flex-shrink-0 bg-white/30 backdrop-blur-xl lg:rounded-tr-3xl border-b lg:border-b-0 border-white/40 w-full">
       <div className="h-14 sm:h-16 lg:h-16 px-3 sm:px-4 lg:px-8 flex items-center justify-between w-full">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <Button variant="ghost" size="icon" className="lg:hidden text-slate-600 hover:text-[#8a9df0] hover:bg-white/50 rounded-xl shrink-0" onClick={onMenuClick}>
+          <Button variant="ghost" size="icon" className="lg:hidden text-slate-600 hover:text-[#8a9df0] hover:bg-white/50 rounded-xl shrink-0" aria-label="Open navigation menu" onClick={onMenuClick}>
             <Menu size={22} />
           </Button>
           <h1 className={`text-base sm:text-lg lg:text-2xl font-semibold text-slate-800 truncate ${breadcrumbs?.length ? "hidden lg:block" : ""}`}>
@@ -102,14 +104,14 @@ export function Header({ title, breadcrumbs, onMenuClick }: HeaderProps) {
 
         {!isSearchPage && (
           <div className="flex-1 max-w-full sm:max-w-md mx-4 hidden sm:block w-full">
-            <GlobalSearch />
+            <GlobalSearch key={String(workspaceSearch)} workspace={workspaceSearch} />
           </div>
         )}
 
         <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0">
           {!isSearchPage && (
             <div className="sm:hidden w-full max-w-[200px]">
-              <GlobalSearch />
+              <GlobalSearch key={String(workspaceSearch)} workspace={workspaceSearch} />
             </div>
           )}
 

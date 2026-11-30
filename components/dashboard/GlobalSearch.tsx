@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { Loader2, Search, X, CheckCircle2, AlertCircle, FolderKanban, Ticket, Us
 import { createPortal } from "react-dom";
 
 const TYPE_ICONS: Record<string, any> = {
+  projectTask: FolderKanban,
   task: CheckCircle2,
   issue: AlertCircle,
   project: FolderKanban,
@@ -18,6 +19,7 @@ const TYPE_ICONS: Record<string, any> = {
 };
 
 const TYPE_LABELS: Record<string, string> = {
+  projectTask: "Project task",
   task: "Task",
   issue: "Issue",
   project: "Project",
@@ -25,7 +27,7 @@ const TYPE_LABELS: Record<string, string> = {
   employee: "Employee",
 };
 
-export function GlobalSearch() {
+export function GlobalSearch({ workspace = false }: { workspace?: boolean }) {
   const pathname = usePathname();
   const isSearchPage = pathname === "/dashboard/search";
 
@@ -40,26 +42,32 @@ export function GlobalSearch() {
 
   useEffect(() => { setMounted(true); }, []);
 
-  const debouncedSearch = useCallback(
-    (() => {
-      let timer: NodeJS.Timeout;
-      return (q: string) => {
-        clearTimeout(timer);
-        if (q.length < 1) { setResults([]); setTotal(0); setOpen(false); return; }
-        timer = setTimeout(async () => {
-          setLoading(true);
-          setOpen(true);
-          try {
-            const res = await searchApi.global(q);
-            setResults(res.data);
-            setTotal(res.meta.total);
-          } catch { setResults([]); }
-          finally { setLoading(false); }
-        }, 300);
-      };
-    })(),
-    []
-  );
+  useEffect(() => {
+    const term = query.trim();
+    if (!term) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      setOpen(true);
+      try {
+        const response = workspace
+          ? await searchApi.projectTasks(term, controller.signal)
+          : await searchApi.global(term, 1, 15, controller.signal);
+        if (controller.signal.aborted) return;
+        setResults(Array.isArray(response) ? response : response.data);
+        setTotal(Array.isArray(response) ? response.length : response.meta.total);
+      } catch {
+        if (!controller.signal.aborted) { setResults([]); setTotal(0); }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 300);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query, workspace]);
+
+  function updateQuery(value: string) {
+    setQuery(value); setResults([]); setTotal(0); setLoading(false); setOpen(false);
+  }
 
   const handleSelect = (result: SearchResult) => {
     setOpen(false);
@@ -74,7 +82,7 @@ export function GlobalSearch() {
     setOpen(false);
     setQuery("");
     setResults([]);
-    window.location.href = `/dashboard/search?q=${encodeURIComponent(query)}`;
+    window.location.href = `${workspace ? "/dashboard/project-tasks/search" : "/dashboard/search"}?q=${encodeURIComponent(query)}`;
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -183,15 +191,16 @@ export function GlobalSearch() {
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 z-10" />
         <Input
           value={query}
-          onChange={(e) => { setQuery(e.target.value); debouncedSearch(e.target.value); }}
+          onChange={(e) => updateQuery(e.target.value)}
           onFocus={() => { if (results.length > 0) setOpen(true); }}
           onKeyDown={handleKeyDown}
-          placeholder="Search..."
+          aria-label={workspace ? "Search across project tasks" : "Search"}
+          placeholder={workspace ? "Search project tasks..." : "Search..."}
           className="pl-10 pr-10 bg-white/40 border border-white/50 rounded-xl h-10 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-[#C8D9FC] focus:border-[#8a9df0] transition-all w-full"
         />
         {loading && <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a9df0] animate-spin z-10" />}
         {query && !loading && (
-          <button onClick={() => { setQuery(""); setResults([]); setOpen(false); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 z-10 shrink-0">
+          <button onClick={() => updateQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 z-10 shrink-0">
             <X size={16} />
           </button>
         )}

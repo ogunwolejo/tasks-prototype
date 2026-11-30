@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { taskPageTitle } from "@/config/project-task-navigation";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Header } from "@/components/dashboard/Header";
 import { useUserStore } from "@/stores/useUserStore";
@@ -34,6 +35,8 @@ const tabRoutes: Record<string, string> = {
 };
 
 function getActiveTabFromPath(pathname: string): string {
+  const taskTitle = taskPageTitle(pathname);
+  if (taskTitle) return taskTitle;
   if (pathname.startsWith("/dashboard/summary")) return "Summary";
   if (pathname.startsWith("/dashboard/reports")) return "Reports";
   if (pathname.startsWith("/dashboard/projects")) return "Projects";

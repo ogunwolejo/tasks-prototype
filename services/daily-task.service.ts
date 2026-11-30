@@ -1,3 +1,4 @@
+import type { Sampled } from "@/types/project-task.types";
 import { api } from "@/lib/axios";
 import {
   DailyTask,
@@ -35,14 +36,15 @@ export const dailyTaskApi = {
     return response.data;
   },
 
-  getAll: async (params: GetTasksParams = {}): Promise<PaginatedTasksResponse> => {
-    const response = await api.get("/daily-tasks", { params });
-    return response.data;
+  getAll: async (params: GetTasksParams = {}): Promise<Omit<PaginatedTasksResponse, "data"> & { data: Sampled<DailyTask>[] }> => {
+    const { data } = await api.get<PaginatedTasksResponse>("/daily-tasks", { params });
+    const sampledAt = performance.now();
+    return { ...data, data: data.data.map(task => ({ ...task, sampledAt })) };
   },
 
-  getById: async (id: string): Promise<DailyTask> => {
-    const response = await api.get(`/daily-tasks/${id}`);
-    return response.data;
+  getById: async (id: string): Promise<Sampled<DailyTask>> => {
+    const { data } = await api.get<DailyTask>(`/daily-tasks/${id}`);
+    return { ...data, sampledAt: performance.now() };
   },
 
   update: async (id: string, data: UpdateDailyTaskDto): Promise<DailyTask> => {
@@ -55,8 +57,8 @@ export const dailyTaskApi = {
     return response.data;
   },
 
-  changeStatus: async (id: string, status: string): Promise<DailyTask> => {
-    const response = await api.patch(`/daily-tasks/${id}/status`, { status });
+  changeStatus: async (id: string, status: string, expectedUpdatedAt?: string): Promise<DailyTask> => {
+    const response = await api.patch(`/daily-tasks/${id}/status`, { status, expectedUpdatedAt });
     return response.data;
   },
 

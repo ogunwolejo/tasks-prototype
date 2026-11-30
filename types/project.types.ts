@@ -9,12 +9,14 @@ export interface Project {
   repositories: string[];
   status: ProjectStatus;
   ownerId: string;
+  members?: { userId: string }[];
   createdAt: string;
   updatedAt: string;
   _count?: { dailyTasks: number; dailyIssues: number; weeklyReports: number; };
 }
 
 export interface ProjectDetail extends Project {
+  members: ProjectMember[];
   dailyTasks: any[];
   dailyIssues: any[];
   weeklyReports: any[];

@@ -9,6 +9,8 @@ import {
   ProjectDetail,
   ProjectMember,
   AddProjectMemberDto,
+  SearchedUser,
+  TechnicalRole,
 } from "@/types/project.types";
 
 export const projectApi = {
@@ -28,13 +30,13 @@ export const projectApi = {
   return response.data;
 },
 
-  getAll: async (page = 1, limit = 10): Promise<PaginatedProjectsResponse> => {
-    const response = await api.get("/projects", { params: { page, limit } });
+  getAll: async (page = 1, limit = 10, signal?: AbortSignal): Promise<PaginatedProjectsResponse> => {
+    const response = await api.get("/projects", { params: { page, limit }, signal });
     return response.data;
   },
 
-  getById: async (id: string): Promise<ProjectDetail> => {
-    const response = await api.get(`/projects/${id}`);
+  getById: async (id: string, signal?: AbortSignal): Promise<ProjectDetail> => {
+    const response = await api.get(`/projects/${id}`, { signal });
     return response.data;
   },
 
@@ -85,13 +87,13 @@ export const projectApi = {
     return response.data;
   },
 
-  searchUsers: async (query: string, projectId: string): Promise<any[]> => {
-    const response = await api.get("/projects/search-users", { params: { q: query, projectId } });
+  searchUsers: async (query: string, projectId: string, signal?: AbortSignal): Promise<SearchedUser[]> => {
+    const response = await api.get("/projects/search-users", { params: { q: query, projectId }, signal });
     return response.data;
   },
 
-  getTechnicalRoles: async (): Promise<any[]> => {
-    const response = await api.get("/projects/technical-roles");
+  getTechnicalRoles: async (signal?: AbortSignal): Promise<TechnicalRole[]> => {
+    const response = await api.get("/projects/technical-roles", { signal });
     return response.data;
   },
 };

@@ -1,6 +1,8 @@
+import type { ProjectTaskStats } from "@/types/project-task.types";
 import { api } from "@/lib/axios";
 
 export interface WeeklyReportData {
+  projectTaskStats?: ProjectTaskStats;
   employee: {
     id: string;
     firstName: string;
@@ -78,8 +80,10 @@ export const weeklyReportApi = {
     return response.data;
   },
 
-  getMyLatestFull: async (): Promise<LatestFullReportResponse | null> => {
-    const response = await api.get("/weekly-reports/my/latest/full");
+  getArchived: async (signal?: AbortSignal): Promise<LatestFullReportResponse[]> => (await api.get("/weekly-reports/archived", { signal })).data,
+
+  getMyLatestFull: async (signal?: AbortSignal): Promise<LatestFullReportResponse | null> => {
+    const response = await api.get("/weekly-reports/my/latest/full", { signal });
     return response.data;
   },
 };

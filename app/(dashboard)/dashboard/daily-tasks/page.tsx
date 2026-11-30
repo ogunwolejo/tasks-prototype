@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { dailyTaskApi } from "@/services/daily-task.service";
+import { TaskTimer } from "@/components/tasks/TaskTimer";
+import type { Sampled } from "@/types/project-task.types";
 import { DailyTask } from "@/types/daily-task.types";
 import { toast } from "sonner";
 import {
@@ -20,7 +22,7 @@ export default function DailyTasksPage() {
   const searchParams = useSearchParams();
   const statusFilter = searchParams.get("status") || "";
 
-  const [tasks, setTasks] = useState<DailyTask[]>([]);
+  const [tasks, setTasks] = useState<Sampled<DailyTask>[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -178,6 +180,7 @@ export default function DailyTasksPage() {
                       <div className="pt-4 border-t border-emerald-400/20 flex items-center justify-between w-full">
                         <div className="flex items-center gap-2">
                           {getStatusBadge(task.status)}
+                  <TaskTimer task={task} />
                         </div>
                         <div className="flex items-center gap-2">
                           {task.demo && task.demo.length > 0 && (

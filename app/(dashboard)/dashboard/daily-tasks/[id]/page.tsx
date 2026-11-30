@@ -6,7 +6,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { dailyTaskApi } from "@/services/daily-task.service";
+import { TaskTimer } from "@/components/tasks/TaskTimer";
+import type { Sampled } from "@/types/project-task.types";
 import { DailyTask } from "@/types/daily-task.types";
+import { useUserStore } from "@/stores/useUserStore";
+import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/helpers";
 import {
@@ -35,8 +39,10 @@ export default function DailyTaskDetailPage() {
   const router = useRouter();
   const taskId = params.id as string;
 
-  const [task, setTask] = useState<DailyTask | null>(null);
+  const [task, setTask] = useState<Sampled<DailyTask> | null>(null);
   const [loading, setLoading] = useState(true);
+  const user = useUserStore((state) => state.user);
+  const [changingStatus, setChangingStatus] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [approving, setApproving] = useState(false);
 
@@ -85,14 +91,20 @@ export default function DailyTaskDetailPage() {
   };
 
   const handleStatusChange = async (status: string) => {
+    if (!task || changingStatus) return;
+    setChangingStatus(true);
     try {
-      await dailyTaskApi.changeStatus(taskId, status);
-      toast.success(`Status changed to ${status}`);
-      fetchTask();
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to change status");
+      await dailyTaskApi.changeStatus(taskId, status, task.updatedAt);
+      await fetchTask();
+    } catch (error) {
+      toast.error(isAxiosError(error) && error.response?.data?.message || "Failed to change status");
+      if (isAxiosError(error) && error.response?.status === 409) await fetchTask();
+    } finally {
+      setChangingStatus(false);
     }
   };
+
+  const canTime = !!user && (user.role === "OWNER" || task?.userId === user.id || task?.project?.ownerId === user.id);
 
   const getStatusBadge = (status: string) => {
     const config: Record<string, { icon: any; className: string }> = {
@@ -170,6 +182,11 @@ export default function DailyTaskDetailPage() {
                 <div className="flex flex-wrap items-center gap-3 mb-3">
                   <span className="text-xs font-mono text-[#8a9df0] bg-[#8a9df0]/10 px-3 py-1.5 rounded-xl font-bold">#{task.taskNumber}</span>
                   {getStatusBadge(task.status)}
+                  <TaskTimer task={task} disabled={changingStatus}
+                    onPause={canTime ? () => handleStatusChange("SUSPENDED") : undefined}
+                    onStop={canTime ? () => handleStatusChange("STOPPED") : undefined}
+                    onResume={canTime ? () => handleStatusChange("IN_PROGRESS") : undefined}
+                  />
                   {task.isApproved && <Badge className="bg-green-100 text-green-700 border-0 shadow-sm gap-1"><CheckCircle2 size={12} /> Approved</Badge>}
                 </div>
                 <h2 className="text-2xl font-bold text-slate-800 mb-2 break-words">{task.title}</h2>
@@ -200,7 +217,7 @@ export default function DailyTaskDetailPage() {
                 <label className="text-sm font-semibold text-slate-700 mb-2 block">Status</label>
                 <div className="flex gap-2 flex-wrap w-full">
                   {(["TODO", "IN_PROGRESS", "DONE", "SUSPENDED", "STOPPED"] as const).map((status) => (
-                    <Button key={status} variant={task.status === status ? "default" : "outline"} size="sm" onClick={() => handleStatusChange(status)} className={`rounded-xl ${task.status === status ? "bg-[#8a9df0] hover:bg-[#7a8ce0] text-white" : "text-slate-600 hover:border-[#8a9df0]"}`}>
+                    <Button key={status} disabled={changingStatus || !canTime || task.status === status} variant={task.status === status ? "default" : "outline"} size="sm" onClick={() => handleStatusChange(status)} className={`rounded-xl ${task.status === status ? "bg-[#8a9df0] hover:bg-[#7a8ce0] text-white" : "text-slate-600 hover:border-[#8a9df0]"}`}>
                       {status.replace("_", " ")}
                     </Button>
                   ))}

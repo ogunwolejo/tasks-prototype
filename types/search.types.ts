@@ -1,6 +1,6 @@
 export interface SearchResult {
   id: string;
-  type: 'task' | 'issue' | 'project' | 'ticket' | 'employee';
+  type: 'task' | 'projectTask' | 'issue' | 'project' | 'ticket' | 'employee';
   title: string;
   subtitle?: string;
   status?: string;

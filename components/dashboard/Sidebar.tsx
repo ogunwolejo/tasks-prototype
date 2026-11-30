@@ -13,9 +13,10 @@ import {
   Settings,
   FileText,
 } from "lucide-react";
+import { ProjectTasksMenu } from "./ProjectTasksMenu";
 import { NavItem } from "./NavItem";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState, useCallback } from "react";
+import { Fragment, useEffect, useState, useCallback } from "react";
 import { useUserStore } from "@/stores/useUserStore";
 import { useRoleAccess } from "@/hooks/useRoleAccess";
 import Image from "next/image";
@@ -226,26 +227,28 @@ export function Sidebar({
           {/* Navigation Items */}
           <nav className={`flex-1 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] transition-all duration-300 ${isCollapsed ? "lg:space-y-2 space-y-1.5" : "space-y-1.5"} ${isCollapsed ? "lg:pr-0 pr-1" : "pr-1"} ${isAnimating ? "pointer-events-none" : ""}`}>
             {navItems.map((item, index) => (
-              <NavItem 
-                key={item.tab} 
-                icon={item.icon} 
-                label={item.label}
-                active={item.subItems ? activeTab.startsWith(item.tab) : activeTab === item.tab}
-                onClick={() => { setActiveTab(item.tab); onClose?.(); }}
-                badge={item.badge} 
-                collapsed={isCollapsed && !isAnimating} 
-                isDrawerMode={isDrawerMode}
-                activeColor={item.activeColor}
-                hoverColor={item.hoverColor}
-                iconColor={item.iconColor}
-                subItems={item.subItems?.map((sub) => ({ 
-                  label: sub.label, 
-                  active: activeTab === sub.tab, 
-                  onClick: () => { setActiveTab(sub.tab); onClose?.(); } 
-                }))}
-                onTooltipChange={(isOpen) => handleTooltipChange(index, isOpen)}
-                forceCloseTooltip={openTooltipIndex !== null && openTooltipIndex !== index}
-              />
+              <Fragment key={item.tab}>
+                <NavItem
+                  icon={item.icon}
+                  label={item.label}
+                  active={item.subItems ? activeTab.startsWith(item.tab) : activeTab === item.tab}
+                  onClick={() => { setActiveTab(item.tab); onClose?.(); }}
+                  badge={item.badge}
+                  collapsed={isCollapsed && !isAnimating}
+                  isDrawerMode={isDrawerMode}
+                  activeColor={item.activeColor}
+                  hoverColor={item.hoverColor}
+                  iconColor={item.iconColor}
+                  subItems={item.subItems?.map((sub) => ({
+                    label: sub.label,
+                    active: activeTab === sub.tab,
+                    onClick: () => { setActiveTab(sub.tab); onClose?.(); }
+                  }))}
+                  onTooltipChange={(isOpen) => handleTooltipChange(index, isOpen)}
+                  forceCloseTooltip={openTooltipIndex !== null && openTooltipIndex !== index}
+                />
+                {item.tab === "Tasks" && <ProjectTasksMenu collapsed={!!isCollapsed && !isDrawerMode} owner={isOwner} onNavigate={onClose} />}
+              </Fragment>
             ))}
           </nav>
 

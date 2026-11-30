@@ -18,6 +18,10 @@ export interface DailyTask {
   issue?: string | null;
   issueStatus: IssueStatus;
   status: TaskStatus;
+  activeSince: string | null;
+  accumulatedActiveMs: number | null;
+  activeMs: number | null;
+  asOf: string;
   isApproved: boolean;
   createdAt: string;
   updatedAt: string;

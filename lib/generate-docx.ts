@@ -1,3 +1,4 @@
+import { reportTaskSummary } from "@/lib/project-tasks";
 import {
   Document,
   Packer,
@@ -140,7 +141,7 @@ function itemTitle(number: string, title: string, color: string = COLORS.primary
   });
 }
 
-export async function generateDocx(report: any, filename: string) {
+export async function generateDocx(report: any, filename: string, includeProjectTasks = false) {
   const employee = report.employee;
   const period = report.period;
   const summary = report.summary;
@@ -308,6 +309,10 @@ children.push(
       ],
     })
   );
+
+  if (includeProjectTasks) {
+    children.push(labeledValue("Project tasks", reportTaskSummary(report.projectTaskStats)));
+  }
 
   // ============ TASKS SECTION ============
   if (report.tasks && report.tasks.length > 0) {

@@ -1,3 +1,4 @@
+import { reportTaskSummary } from "@/lib/project-tasks";
 import jsPDF from "jspdf";
 
 const COLORS = {
@@ -177,7 +178,7 @@ function summaryBlock(
   return y + 9;
 }
 
-export async function generatePdf(report: any, filename: string) {
+export async function generatePdf(report: any, filename: string, includeProjectTasks = false) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
 
   const employee = report.employee || report.data?.employee;
@@ -259,6 +260,10 @@ export async function generatePdf(report: any, filename: string) {
     `${summary.totalTickets} total  |  ${summary.completedTickets} completed  |  ${summary.totalTickets - summary.completedTickets} pending`,
     y,
   );
+
+  if (includeProjectTasks) {
+    y = summaryBlock(doc, "Project tasks", reportTaskSummary((report.data ?? report).projectTaskStats), y);
+  }
 
   // ============ TASKS ============
   if (tasks.length > 0) {
